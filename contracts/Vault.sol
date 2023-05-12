@@ -121,8 +121,8 @@ contract Vault is Initializable, ReentrancyGuard, OwnableUpgradeable {
         if (netMintUser[msg.sender] == 0) {
             mintersAddresses.push(msg.sender);
         }
-        uint256 FTMEUR = IFTMEUROracle(FTMEUROracle).getFTMEUR() / MULTIPLIER;
-        uint256 _mintAmount = FTMEUR * _depositAmountWithDecimal;
+        uint256 FTMEUR =  WadRayMath.wadDiv(IFTMEUROracle(FTMEUROracle).getFTMEUR(), MULTIPLIER);
+        uint256 _mintAmount =_depositAmountWithDecimal * FTMEUR;
 
         ITwinERGY(TwinERGY).mint(msg.sender, _mintAmount);
 
