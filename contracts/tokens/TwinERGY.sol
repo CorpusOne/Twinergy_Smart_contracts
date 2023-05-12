@@ -6,13 +6,10 @@ import "@openzeppelin/contracts/token/ERC20/ERC20.sol";
 import "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol";
 import "@openzeppelin/contracts/utils/Context.sol";
 import "@openzeppelin/contracts/access/Ownable.sol";
-import "./interfaces/IKwH.sol";
+import "./interfaces/ITwinERGY.sol";
 
 
-contract KwH is Context, IERC20, IKwH, Ownable, IERC20Metadata {
-
-    uint256 public mintCap = 1000000;
-    uint256 public burnCap = 1000000;
+contract TwinERGY is Context, IERC20, ITwinERGY, Ownable, IERC20Metadata {
 
     bool public paused = false;
     
@@ -25,8 +22,6 @@ contract KwH is Context, IERC20, IKwH, Ownable, IERC20Metadata {
     string private _name;
     string private _symbol;
 
-    mapping(address => uint256) lockedTokens;
-
      //Global mint
     mapping(address => uint256) private globalMint;
 
@@ -36,8 +31,8 @@ contract KwH is Context, IERC20, IKwH, Ownable, IERC20Metadata {
     address vault;
   
     constructor(){
-        _name = "KwH";
-        _symbol = "KwH";
+        _name = "TwinERGY";
+        _symbol = "TwinERGY";
     }
 
 
@@ -75,7 +70,7 @@ contract KwH is Context, IERC20, IKwH, Ownable, IERC20Metadata {
         isPaused
         returns (bool)
     {
-        require(_amount < mintCap, "Cannot exceed mint limit");
+        
 
         _mint(_userAddress, _amount);
 
@@ -91,7 +86,7 @@ contract KwH is Context, IERC20, IKwH, Ownable, IERC20Metadata {
         isPaused
         returns (bool)
     {
-        require(_amount < burnCap, "Cannot exceed burn limit");
+      
         _burn(_userAddress, _amount);
         emit Burn(_userAddress, _amount);
         return true;
@@ -173,14 +168,6 @@ contract KwH is Context, IERC20, IKwH, Ownable, IERC20Metadata {
         return _balances[account];
     }
 
-    /**
-     * @dev See {IERC20Upgradeable-transfer}.
-     *
-     * Requirements:
-     *
-     * - `to` cannot be the zero address.
-     * - the caller must have a balance of at least `amount`.
-     */
     function transfer(address to, uint256 amount)
         public
         virtual
@@ -500,32 +487,13 @@ contract KwH is Context, IERC20, IKwH, Ownable, IERC20Metadata {
     }
 
     // Control functuons
-    function setMintCap(uint256 _value) external onlyOwner {
-         mintCap = _format(_value);
-    }
-
-    function setBurnCap(uint256 _value) external onlyOwner {
-         burnCap = _format(_value);
-    }
-
-    function pauseToken() external onlyOwner {
+    function pauseToken() external onlyOwner returns(bool){
         paused = true;
+        return true;
     }
 
-     function unPauseToken() external onlyOwner {
+     function unPauseToken() external onlyOwner returns(bool){
         paused = false;
-    }
-
-    function lockToken(address _user, uint256 _amount) external onlyOwner returns(bool){
-        _transfer(_user, address(this), _amount);
-        lockedTokens[_user] += _amount;
         return true;
     }
-
-     function unLockToken(address to, uint256 _amount) external onlyOwner returns(bool){
-        _transfer(address(this), to, _amount);
-        lockedTokens[to] -= _amount;
-        return true;
-    }
-
 }

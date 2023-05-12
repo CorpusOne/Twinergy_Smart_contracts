@@ -4,7 +4,7 @@ pragma solidity ^0.8.9;
 /**
  * @dev Interface of the Tokens to be used by 
  */
-interface IKwH {
+interface IDER {
     /**
      * @dev Amount of Tokens to be minted for a user
      */
@@ -25,7 +25,7 @@ interface IKwH {
      */
     function getGlobalMint() external returns (uint256);
 
-    function lockToken(address _user, uint256 _amount) external returns(bool);
-
-    function unLockToken(address to, uint256 _amount) external returns(bool);
+    function pauseToken() external returns(bool);
+    
+    function unPauseToken() external returns(bool);
 }
