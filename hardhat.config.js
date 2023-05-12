@@ -7,12 +7,24 @@ require("@nomiclabs/hardhat-etherscan");
 module.exports = {
   solidity: "0.8.9",
   networks: {
-    goerli: {
-      url: `https://eth-goerli.g.alchemy.com/v2/MIaPbNNNaHPp9qf5cDCOEJPVxJ_GwLVY`,
+    ganache: {
+      url: `http://127.0.0.1:8545`,
       accounts: [
-        `70c98cb21a3e0a15aaa81f98deae3f03c510b2e85a02a5963d05ad537c4bc51c`,
+        `0xfdf79a197561e6e5ebab69abc2c340d7edfe928c15160367b41ef596253468dc`,
       ],
     },
+    fantom_testnet: {
+      url: `https://rpc.testnet.fantom.network`,
+      accounts: [
+        `1eadf36d70eee5d90e9eeb30f2f25f9111e1626b3ebebbe63efee94c05db83a9`,
+      ],
+    },
+    fantom_mainnet: {
+      url: `https://ftm.getblock.io/{api_key}/mainnet/`,
+      accounts: [
+        `1eadf36d70eee5d90e9eeb30f2f25f9111e1626b3ebebbe63efee94c05db83a9`,
+      ],
+    }
     
   },
 };

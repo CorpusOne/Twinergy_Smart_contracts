@@ -2,7 +2,7 @@
 pragma solidity ^0.8.9;
 
 import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
-import "@openzeppelin/contracts/security/ReentrancyGuard.sol";
+import "@openzeppelin/contracts-upgradeable/security/ReentrancyGuardUpgradeable.sol";
 import "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
 import "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
 
@@ -15,11 +15,11 @@ import "./libraries/WadRayMath.sol";
 
 
 
-contract Vault is Initializable, ReentrancyGuard, OwnableUpgradeable {
+contract Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgradeable {
     address TwinERGY;
     address KwH;
     address DER;
-    address collateral;
+    address ftm;
 
     uint256 mintCap;
     uint256 burnCap;
@@ -32,7 +32,7 @@ contract Vault is Initializable, ReentrancyGuard, OwnableUpgradeable {
     address[] public _blacklistedAddresses;
 
     mapping(address => uint256) lockedTokens;
-    bool paused = false;
+    bool paused;
 
     
     mapping(address => uint256) public netMintUser;
@@ -68,11 +68,12 @@ contract Vault is Initializable, ReentrancyGuard, OwnableUpgradeable {
         address _TwinERGY,
         address _KwH,
         address _DER,
-        address _collateral,
+        address _ftm,
         uint256 _mintCap,
         uint256 _burnCap,
         address _TwinergyTreasury,
         address _FTMEUROracle
+
         ) external initializer {
         TwinERGY = _TwinERGY;
         KwH = _KwH;
@@ -81,7 +82,8 @@ contract Vault is Initializable, ReentrancyGuard, OwnableUpgradeable {
         mintCap = _mintCap;
         burnCap = _burnCap;
         TwinergyTreasury = _TwinergyTreasury;
-        collateral = _collateral;
+        ftm = _ftm;
+        paused = false;
         __Ownable_init();
     }
 
@@ -97,14 +99,14 @@ contract Vault is Initializable, ReentrancyGuard, OwnableUpgradeable {
         uint256 _depositAmountWithDecimal = _getDecimal(_depositAmount);
 
         require(
-            IERC20(collateral).balanceOf(msg.sender) >=
+            IERC20(ftm).balanceOf(msg.sender) >=
                 _depositAmountWithDecimal,
             "Insufficient balance"
         );
 
         
         // transfer FTM tokens from user wallet to vault contract
-        bool transferSuccess = IERC20(collateral).transferFrom(
+        bool transferSuccess = IERC20(ftm).transferFrom(
             msg.sender,
             TwinergyTreasury,
             _depositAmountWithDecimal
@@ -130,7 +132,7 @@ contract Vault is Initializable, ReentrancyGuard, OwnableUpgradeable {
 
         netMintGlobal += _mintAmount;
 
-        emit Deposit(msg.sender, collateral, _depositAmount, _mintAmount);
+        emit Deposit(msg.sender, ftm, _depositAmount, _mintAmount);
 
     }
 
