@@ -25,9 +25,6 @@ interface ITwinERGY {
      */
     function getGlobalMint() external returns (uint256);
 
-    function pauseToken() external returns(bool);
-    
-    function unPauseToken() external returns(bool);
-
+   
     
 }

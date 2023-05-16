@@ -4,7 +4,7 @@ pragma solidity ^0.8.9;
 /**
  * @dev Interface of the Tokens to be used by 
  */
-interface IDER {
+interface IDRR {
     /**
      * @dev Amount of Tokens to be minted for a user
      */
@@ -25,7 +25,5 @@ interface IDER {
      */
     function getGlobalMint() external returns (uint256);
 
-    function pauseToken() external returns(bool);
-    
-    function unPauseToken() external returns(bool);
+ 
 }

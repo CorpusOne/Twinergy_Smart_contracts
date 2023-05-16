@@ -1,15 +1,9 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.9;
-
 import "@openzeppelin/contracts/access/Ownable.sol";
 
-interface FTMInterface {
+import "./tokens/interfaces/IFTM.sol";
 
-    function mint(address _address, uint256 _amount) external returns(bool);
-
-  
-    function burn(address _address, uint256 _amount) external returns(bool);
-}
 
 
 

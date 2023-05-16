@@ -6,23 +6,7 @@ import "@openzeppelin/contracts/access/Ownable.sol";
 import "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol";
 import "@openzeppelin/contracts/utils/Context.sol";
 
-/** 
-* @dev Interface of the zTokens to be used by Baki
-*/
-interface FTMInterface {
-    /**
-    * @dev Amount of zTokens to be minted for a user
-    * requires onlyVault modifier
-    */
-    function mint(address _address, uint256 _amount) external returns(bool);
-
-    /**
-    * @dev Amount of zTokens to be burned after swap/repay functions
-    * requires onlyVault modifier
-    */
-    function burn(address _address, uint256 _amount) external returns(bool);
-
-}
+import "./interfaces/IFTM.sol";
 
 contract FTM is Context, FTMInterface, IERC20, Ownable, IERC20Metadata {
     // address private vault;
@@ -47,12 +31,6 @@ contract FTM is Context, FTMInterface, IERC20, Ownable, IERC20Metadata {
 
     //User mint
     mapping(address => mapping(address => uint256)) private userMint;
-
-    //  OnlyVault modifier
-    // modifier onlyVault {
-    //   require(msg.sender == vault);
-    //   _;
-    // }
 
     /**
      * @dev these can only be called by the Vault contract

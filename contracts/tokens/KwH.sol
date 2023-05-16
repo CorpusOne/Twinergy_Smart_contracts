@@ -10,8 +10,6 @@ import "./interfaces/IKwH.sol";
 
 
 contract KwH is Context, IERC20, IKwH, Ownable, IERC20Metadata {
-
-    bool public paused = false;
     
     mapping(address => uint256) private _balances;
 
@@ -35,12 +33,6 @@ contract KwH is Context, IERC20, IKwH, Ownable, IERC20Metadata {
         _symbol = "KwH";
     }
 
-
-    // Modifiers
-    modifier isPaused{
-        require(!paused, "All activities have been haulted");
-        _;
-    }
     //  OnlyVault modifier
     modifier onlyVault {
       require(msg.sender == vault, "You do not have permission");
@@ -67,7 +59,6 @@ contract KwH is Context, IERC20, IKwH, Ownable, IERC20Metadata {
         external
         override
         onlyVault
-        isPaused
         returns (bool)
     {
         
@@ -83,7 +74,6 @@ contract KwH is Context, IERC20, IKwH, Ownable, IERC20Metadata {
         external
         override
         onlyVault
-        isPaused
         returns (bool)
     {
       
@@ -151,7 +141,7 @@ contract KwH is Context, IERC20, IKwH, Ownable, IERC20Metadata {
     /**
      * @dev See {IERC20Upgradeable-totalSupply}.
      */
-    function totalSupply() public view virtual override isPaused returns (uint256) {
+    function totalSupply() public view virtual overrial returns (uint256) {
         return _totalSupply;
     }
 
@@ -171,8 +161,7 @@ contract KwH is Context, IERC20, IKwH, Ownable, IERC20Metadata {
     function transfer(address to, uint256 amount)
         public
         virtual
-        override
-        isPaused
+        overrideal
         returns (bool)
     {
         address owner = _msgSender();
@@ -187,8 +176,7 @@ contract KwH is Context, IERC20, IKwH, Ownable, IERC20Metadata {
         public
         view
         virtual
-        override
-        isPaused
+        overrideal
         returns (uint256)
     {
         return _allowances[owner][spender];
@@ -207,8 +195,7 @@ contract KwH is Context, IERC20, IKwH, Ownable, IERC20Metadata {
     function approve(address spender, uint256 amount)
         public
         virtual
-        override
-        isPaused
+        overrideal
         returns (bool)
     {
         address owner = _msgSender();
@@ -236,7 +223,7 @@ contract KwH is Context, IERC20, IKwH, Ownable, IERC20Metadata {
         address from,
         address to,
         uint256 amount
-    ) public virtual isPaused override returns (bool) {
+    ) public virtual override returns (bool) {
         address spender = _msgSender();
         _spendAllowance(from, spender, amount);
         _transfer(from, to, amount);
@@ -257,8 +244,7 @@ contract KwH is Context, IERC20, IKwH, Ownable, IERC20Metadata {
      */
     function increaseAllowance(address spender, uint256 addedValue)
         public
-        virtual
-        isPaused
+        virtualal
         returns (bool)
     {
         address owner = _msgSender();
@@ -282,8 +268,7 @@ contract KwH is Context, IERC20, IKwH, Ownable, IERC20Metadata {
      */
     function decreaseAllowance(address spender, uint256 subtractedValue)
         public
-        virtual
-        isPaused
+        virtualal
         returns (bool)
     {
         address owner = _msgSender();
@@ -317,7 +302,7 @@ contract KwH is Context, IERC20, IKwH, Ownable, IERC20Metadata {
         address from,
         address to,
         uint256 amount
-    ) internal isPaused virtual {
+    ) internal virtual {
         require(from != address(0), "ERC20: transfer from the zero address");
         require(to != address(0), "ERC20: transfer to the zero address");
 
@@ -370,7 +355,7 @@ contract KwH is Context, IERC20, IKwH, Ownable, IERC20Metadata {
      * - `account` cannot be the zero address.
      * - `account` must have at least `amount` tokens.
      */
-    function _burn(address account, uint256 amount) internal isPaused virtual {
+    function _burn(address account, uint256 amount) internal virtual {
         require(account != address(0), "ERC20: burn from the zero address");
 
         // _beforeTokenTransfer(account, address(0), amount);
@@ -404,7 +389,7 @@ contract KwH is Context, IERC20, IKwH, Ownable, IERC20Metadata {
         address owner,
         address spender,
         uint256 amount
-    ) internal isPaused virtual {
+    ) internal virtual {
         require(owner != address(0), "ERC20: approve from the zero address");
         require(spender != address(0), "ERC20: approve to the zero address");
 
@@ -424,7 +409,7 @@ contract KwH is Context, IERC20, IKwH, Ownable, IERC20Metadata {
         address owner,
         address spender,
         uint256 amount
-    ) internal isPaused virtual {
+    ) internal virtual {
         uint256 currentAllowance = allowance(owner, spender);
         if (currentAllowance != type(uint256).max) {
             require(
@@ -477,7 +462,7 @@ contract KwH is Context, IERC20, IKwH, Ownable, IERC20Metadata {
     //     uint256 amount
     // ) internal virtual {}
 
-    function transferOwnership(address newOwner) public virtual override isPaused  {
+    function transferOwnership(address newOwner) public virtual overrial  {
         require(newOwner != address(0), "Ownable: new owner is the zero address");
         _transferOwnership(newOwner);
     }
@@ -486,14 +471,4 @@ contract KwH is Context, IERC20, IKwH, Ownable, IERC20Metadata {
         return _value * 10 ** uint256(decimals());
     }
 
-    // Control functuons
-    function pauseToken() external onlyOwner returns(bool){
-        paused = true;
-        return true;
-    }
-
-     function unPauseToken() external onlyOwner returns(bool){
-        paused = false;
-        return true;
-    }
 }

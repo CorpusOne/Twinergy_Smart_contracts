@@ -7,8 +7,6 @@ import "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
 import "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
 
 import "./tokens/interfaces/ITwinERGY.sol";
-import "./tokens/interfaces/IKwH.sol";
-import "./tokens/interfaces/IDER.sol";
 import "./oracles/interfaces/IFTMEUROracle.sol";
 import "./libraries/WadRayMath.sol";
 
@@ -17,9 +15,7 @@ import "./libraries/WadRayMath.sol";
 
 contract Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgradeable {
     address TwinERGY;
-    address KwH;
-    address DER;
-    address ftm;
+    address FTM;
 
     uint256 mintCap;
     uint256 burnCap;
@@ -66,9 +62,7 @@ contract Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgradeable 
 
     function vault_init(
         address _TwinERGY,
-        address _KwH,
-        address _DER,
-        address _ftm,
+        address _FTM,
         uint256 _mintCap,
         uint256 _burnCap,
         address _TwinergyTreasury,
@@ -76,13 +70,11 @@ contract Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgradeable 
 
         ) external initializer {
         TwinERGY = _TwinERGY;
-        KwH = _KwH;
-        DER = _DER;
         FTMEUROracle = _FTMEUROracle;
-        mintCap = _mintCap;
-        burnCap = _burnCap;
+        mintCap = _getDecimal(_mintCap);
+        burnCap = _getDecimal(_burnCap);
         TwinergyTreasury = _TwinergyTreasury;
-        ftm = _ftm;
+        FTM = _FTM;
         paused = false;
         __Ownable_init();
     }
@@ -99,14 +91,14 @@ contract Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgradeable 
         uint256 _depositAmountWithDecimal = _getDecimal(_depositAmount);
 
         require(
-            IERC20(ftm).balanceOf(msg.sender) >=
+            IERC20(FTM).balanceOf(msg.sender) >=
                 _depositAmountWithDecimal,
             "Insufficient balance"
         );
 
         
         // transfer FTM tokens from user wallet to vault contract
-        bool transferSuccess = IERC20(ftm).transferFrom(
+        bool transferSuccess = IERC20(FTM).transferFrom(
             msg.sender,
             TwinergyTreasury,
             _depositAmountWithDecimal
@@ -132,41 +124,11 @@ contract Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgradeable 
 
         netMintGlobal += _mintAmount;
 
-        emit Deposit(msg.sender, ftm, _depositAmount, _mintAmount);
+        emit Deposit(msg.sender, FTM, _depositAmount, _mintAmount);
 
     }
 
     // Control functuons
-    function pauseTwinERGY() external nonReentrant onlyOwner{
-       bool success = ITwinERGY(TwinERGY).pauseToken();
-       if(!success) revert();
-    }
-
-    function unPauseTwinERGY() external nonReentrant onlyOwner{
-       bool success = ITwinERGY(TwinERGY).unPauseToken();
-       if(!success) revert();
-    }
-
-    function pauseKwH() external nonReentrant onlyOwner{
-       bool success = IKwH(KwH).pauseToken();
-       if(!success) revert();
-    }
-
-    function unPauseKwH() external nonReentrant onlyOwner{
-       bool success = IKwH(KwH).unPauseToken();
-       if(!success) revert();
-    }
-
-    function pauseDER() external nonReentrant onlyOwner{
-       bool success = IDER(DER).pauseToken();
-       if(!success) revert();
-    }
-
-    function unPauseDER() external nonReentrant onlyOwner{
-       bool success = IDER(DER).unPauseToken();
-       if(!success) revert();
-    }
-
     function pauseVault() external nonReentrant onlyOwner returns(bool){
        paused = true;
        return true;
