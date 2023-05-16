@@ -13,7 +13,7 @@ import "./libraries/WadRayMath.sol";
 
 
 
-contract Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgradeable {
+contract TwinERGY_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgradeable {
     address TwinERGY;
     address FTM;
 
@@ -28,7 +28,7 @@ contract Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgradeable 
     address[] public _blacklistedAddresses;
 
     mapping(address => uint256) lockedTokens;
-    bool paused;
+    bool public paused;
 
     
     mapping(address => uint256) public netMintUser;

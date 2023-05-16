@@ -2,8 +2,6 @@ const { ethers, upgrades } = require("hardhat");
 
 let tokens = {
   TwinERGY: null,
-  DER: null,
-  KwH: null,
 };
 
 async function deployTwinERGY() {
@@ -17,32 +15,6 @@ async function deployTwinERGY() {
   console.log(`TwinERGY token is deployed at ${TWtoken.address}`);
   tokens.TwinERGY = TWtoken.address;
   return TWtoken.address;
-}
-
-async function deployKwH() {
-  const KwH = await ethers.getContractFactory("KwH");
-  console.log(`deploying KwH token`);
-
-  const kwhToken = await KwH.deploy();
-
-  await kwhToken.deployed();
-  
-  console.log(`KwH token is deployed at ${kwhToken.address}`);
-  tokens.KwH = kwhToken.address;
-  return kwhToken.address;
-}
-
-async function deployDER() {
-  const DER = await ethers.getContractFactory("DER");
-  console.log(`deploying DER token`);
-
-  const derToken = await DER.deploy();
-
-  await derToken.deployed();
-  
-  console.log(`KwH token is deployed at ${derToken.address}`);
-  tokens.DER = derToken.address;
-  return derToken.address;
 }
 
 async function deployFTMEUROracle() {
@@ -68,7 +40,7 @@ async function setVaultAddress(_name, _vaultAddress) {
 
 
 async function main() {
-  const Vault = await ethers.getContractFactory("Vault");
+  const Vault = await ethers.getContractFactory("TwinERGY_Vault");
 
   const mintCap = 2000;
   const burnCap = 2000;
@@ -77,25 +49,21 @@ async function main() {
 
   // deploy tokens and oracle contracts
   const TwinERGY = await deployTwinERGY();
-  const KwH = await deployKwH();
-  const DER = await deployDER();
 
   const FTMEUROracle = await deployFTMEUROracle();
 
   const vault = await upgrades.deployProxy(
     Vault,
-    [TwinERGY, KwH, DER, FTMEUROracle, mintCap, burnCap, treasury, ftm],
+    [TwinERGY, FTMEUROracle, mintCap, burnCap, treasury, ftm],
     {
       initializer: "vault_init",
     }
   );
 
   await vault.deployed();
-  console.log("Vault deployed to:", vault.address);
+  console.log("Twinergy Vault deployed to:", vault.address);
 
   await setVaultAddress("TwinERGY", vault.address);
-  await setVaultAddress("KwH", vault.address);
-  await setVaultAddress("DER", vault.address);
 }
 
 main();

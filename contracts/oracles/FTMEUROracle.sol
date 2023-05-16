@@ -9,7 +9,7 @@ import "./interfaces/IFTMEUROracle.sol";
 
 contract FTMEUROracle is IFTMEUROracle,  Initializable,  Ownable, ReentrancyGuard {
 
-    uint256 FTMEUR;
+    uint256 FTMEUR = 3534;
     bool paused;
 
     // function oracle_init() initializer external {}

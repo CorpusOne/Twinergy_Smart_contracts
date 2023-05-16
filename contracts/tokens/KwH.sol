@@ -141,7 +141,7 @@ contract KwH is Context, IERC20, IKwH, Ownable, IERC20Metadata {
     /**
      * @dev See {IERC20Upgradeable-totalSupply}.
      */
-    function totalSupply() public view virtual overrial returns (uint256) {
+    function totalSupply() public view virtual override returns (uint256) {
         return _totalSupply;
     }
 
@@ -161,7 +161,7 @@ contract KwH is Context, IERC20, IKwH, Ownable, IERC20Metadata {
     function transfer(address to, uint256 amount)
         public
         virtual
-        overrideal
+        override
         returns (bool)
     {
         address owner = _msgSender();
@@ -176,7 +176,7 @@ contract KwH is Context, IERC20, IKwH, Ownable, IERC20Metadata {
         public
         view
         virtual
-        overrideal
+        override
         returns (uint256)
     {
         return _allowances[owner][spender];
@@ -195,7 +195,7 @@ contract KwH is Context, IERC20, IKwH, Ownable, IERC20Metadata {
     function approve(address spender, uint256 amount)
         public
         virtual
-        overrideal
+        override
         returns (bool)
     {
         address owner = _msgSender();
@@ -244,7 +244,7 @@ contract KwH is Context, IERC20, IKwH, Ownable, IERC20Metadata {
      */
     function increaseAllowance(address spender, uint256 addedValue)
         public
-        virtualal
+        virtual
         returns (bool)
     {
         address owner = _msgSender();
@@ -268,7 +268,7 @@ contract KwH is Context, IERC20, IKwH, Ownable, IERC20Metadata {
      */
     function decreaseAllowance(address spender, uint256 subtractedValue)
         public
-        virtualal
+        virtual
         returns (bool)
     {
         address owner = _msgSender();
@@ -462,7 +462,7 @@ contract KwH is Context, IERC20, IKwH, Ownable, IERC20Metadata {
     //     uint256 amount
     // ) internal virtual {}
 
-    function transferOwnership(address newOwner) public virtual overrial  {
+    function transferOwnership(address newOwner) public virtual override  {
         require(newOwner != address(0), "Ownable: new owner is the zero address");
         _transferOwnership(newOwner);
     }

@@ -10,7 +10,7 @@ module.exports = {
     ganache: {
       url: `http://127.0.0.1:8545`,
       accounts: [
-        `0xfdf79a197561e6e5ebab69abc2c340d7edfe928c15160367b41ef596253468dc`,
+        `0xbea8c0ec4ac2945597d307a79b653a47d3602ae456ab17639c308fb1ddc665b1`,
       ],
     },
     fantom_testnet: {

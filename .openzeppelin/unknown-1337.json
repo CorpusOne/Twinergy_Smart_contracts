@@ -1,20 +1,20 @@
 {
   "manifestVersion": "3.2",
   "admin": {
-    "address": "0x17520B178aF49e54bcc40E347BC7bC4F5E180Ab0",
-    "txHash": "0x3606fd4acab0e62e8d01c63e3f4e11fe9a46aece67678bd13dbf1fdc3e7cdb55"
+    "address": "0x454429bB40B5E36B367DD841f2426d4e57fDcf73",
+    "txHash": "0x6cc26a0cc95a42645be0b42136d623449297e79691a2e7cc990e5038a25dc9d2"
   },
   "proxies": [
     {
-      "address": "0x69E5552602c1e7A7EdAeA6C81689e58a90Fc4588",
-      "txHash": "0x2f667734bb020c899e734619e63e140234aef518bc0b25422c61e5bc885a82d8",
+      "address": "0x40e1daE502f52d54909479c06e54a363BeaD976c",
+      "txHash": "0x9ee31c6e520bc3e274908079a93b430b22436092228bbb6be7328dcd5c1fb774",
       "kind": "transparent"
     }
   ],
   "impls": {
-    "69f9e067204ab69a2c9ca1523f44d9df1f2f576593af7e1767f69b6c20bcf323": {
-      "address": "0xaCe871CF6f85789A05fB4b15965a38E32851eFae",
-      "txHash": "0x5b11ca30fd176dc22da5fabe3463aca8247f5fb4e00d8680bd446c9043b9738c",
+    "4127ad31a321d1056e8c6e4bfdd2f994b629d25f2c8bcbcf716ec65ae40b30f3": {
+      "address": "0xb3a343Ba1020D05e417E0c143a1C4cC299ae4820",
+      "txHash": "0x1d3207a8588858a7d68af959d09f4a2e6f0f55bf1944424464d16ff682ed44e5",
       "layout": {
         "solcVersion": "0.8.9",
         "storage": [
@@ -80,136 +80,120 @@
             "offset": 0,
             "slot": "151",
             "type": "t_address",
-            "contract": "Vault",
-            "src": "contracts\\Vault.sol:19"
+            "contract": "TwinERGY_Vault",
+            "src": "contracts\\TwinERGY_Vault.sol:17"
           },
           {
-            "label": "KwH",
+            "label": "FTM",
             "offset": 0,
             "slot": "152",
             "type": "t_address",
-            "contract": "Vault",
-            "src": "contracts\\Vault.sol:20"
-          },
-          {
-            "label": "DER",
-            "offset": 0,
-            "slot": "153",
-            "type": "t_address",
-            "contract": "Vault",
-            "src": "contracts\\Vault.sol:21"
-          },
-          {
-            "label": "ftm",
-            "offset": 0,
-            "slot": "154",
-            "type": "t_address",
-            "contract": "Vault",
-            "src": "contracts\\Vault.sol:22"
+            "contract": "TwinERGY_Vault",
+            "src": "contracts\\TwinERGY_Vault.sol:18"
           },
           {
             "label": "mintCap",
             "offset": 0,
-            "slot": "155",
+            "slot": "153",
             "type": "t_uint256",
-            "contract": "Vault",
-            "src": "contracts\\Vault.sol:24"
+            "contract": "TwinERGY_Vault",
+            "src": "contracts\\TwinERGY_Vault.sol:20"
           },
           {
             "label": "burnCap",
             "offset": 0,
-            "slot": "156",
+            "slot": "154",
             "type": "t_uint256",
-            "contract": "Vault",
-            "src": "contracts\\Vault.sol:25"
+            "contract": "TwinERGY_Vault",
+            "src": "contracts\\TwinERGY_Vault.sol:21"
           },
           {
             "label": "FTMEUROracle",
             "offset": 0,
-            "slot": "157",
+            "slot": "155",
             "type": "t_address",
-            "contract": "Vault",
-            "src": "contracts\\Vault.sol:27"
+            "contract": "TwinERGY_Vault",
+            "src": "contracts\\TwinERGY_Vault.sol:23"
           },
           {
             "label": "TwinergyTreasury",
             "offset": 0,
-            "slot": "158",
+            "slot": "156",
             "type": "t_address",
-            "contract": "Vault",
-            "src": "contracts\\Vault.sol:31"
+            "contract": "TwinERGY_Vault",
+            "src": "contracts\\TwinERGY_Vault.sol:27"
           },
           {
             "label": "_blacklistedAddresses",
             "offset": 0,
-            "slot": "159",
+            "slot": "157",
             "type": "t_array(t_address)dyn_storage",
-            "contract": "Vault",
-            "src": "contracts\\Vault.sol:32"
+            "contract": "TwinERGY_Vault",
+            "src": "contracts\\TwinERGY_Vault.sol:28"
           },
           {
             "label": "lockedTokens",
             "offset": 0,
-            "slot": "160",
+            "slot": "158",
             "type": "t_mapping(t_address,t_uint256)",
-            "contract": "Vault",
-            "src": "contracts\\Vault.sol:34"
+            "contract": "TwinERGY_Vault",
+            "src": "contracts\\TwinERGY_Vault.sol:30"
           },
           {
             "label": "paused",
             "offset": 0,
-            "slot": "161",
+            "slot": "159",
             "type": "t_bool",
-            "contract": "Vault",
-            "src": "contracts\\Vault.sol:35"
+            "contract": "TwinERGY_Vault",
+            "src": "contracts\\TwinERGY_Vault.sol:31"
           },
           {
             "label": "netMintUser",
             "offset": 0,
-            "slot": "162",
+            "slot": "160",
             "type": "t_mapping(t_address,t_uint256)",
-            "contract": "Vault",
-            "src": "contracts\\Vault.sol:38"
+            "contract": "TwinERGY_Vault",
+            "src": "contracts\\TwinERGY_Vault.sol:34"
           },
           {
             "label": "netMintGlobal",
             "offset": 0,
-            "slot": "163",
+            "slot": "161",
             "type": "t_uint256",
-            "contract": "Vault",
-            "src": "contracts\\Vault.sol:39"
+            "contract": "TwinERGY_Vault",
+            "src": "contracts\\TwinERGY_Vault.sol:35"
           },
           {
             "label": "totalBurnt",
             "offset": 0,
-            "slot": "164",
+            "slot": "162",
             "type": "t_uint256",
-            "contract": "Vault",
-            "src": "contracts\\Vault.sol:40"
+            "contract": "TwinERGY_Vault",
+            "src": "contracts\\TwinERGY_Vault.sol:36"
           },
           {
             "label": "userFTMBalance",
             "offset": 0,
-            "slot": "165",
+            "slot": "163",
             "type": "t_mapping(t_address,t_uint256)",
-            "contract": "Vault",
-            "src": "contracts\\Vault.sol:42"
+            "contract": "TwinERGY_Vault",
+            "src": "contracts\\TwinERGY_Vault.sol:38"
           },
           {
             "label": "totalFTM",
             "offset": 0,
-            "slot": "166",
+            "slot": "164",
             "type": "t_uint256",
-            "contract": "Vault",
-            "src": "contracts\\Vault.sol:44"
+            "contract": "TwinERGY_Vault",
+            "src": "contracts\\TwinERGY_Vault.sol:40"
           },
           {
             "label": "mintersAddresses",
             "offset": 0,
-            "slot": "167",
+            "slot": "165",
             "type": "t_array(t_address)dyn_storage",
-            "contract": "Vault",
-            "src": "contracts\\Vault.sol:45"
+            "contract": "TwinERGY_Vault",
+            "src": "contracts\\TwinERGY_Vault.sol:41"
           }
         ],
         "types": {
