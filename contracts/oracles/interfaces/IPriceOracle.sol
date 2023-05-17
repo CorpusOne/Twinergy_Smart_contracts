@@ -2,7 +2,7 @@
 pragma solidity ^0.8.9;
 
 
-interface IFTMEUROracle {
+interface IPriceOracle {
     function getFTMEUR()  external view returns(uint256);
     function pauseOracle() external;
     function unPauseOracle() external;

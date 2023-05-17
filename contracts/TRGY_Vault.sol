@@ -7,7 +7,8 @@ import "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
 import "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
 
 import "./tokens/interfaces/ITRGY.sol";
-import "./oracles/interfaces/IFTMEUROracle.sol";
+import "./oracles/interfaces/IPriceOracle.sol";
+import "./interfaces/ITreasury.sol";
 import "./libraries/WadRayMath.sol";
 
 
@@ -20,11 +21,11 @@ contract TRGY_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgrade
     uint256 mintCap;
     uint256 burnCap;
 
-    address FTMEUROracle;
+    address PriceOracle;
 
     uint256 private constant MULTIPLIER = 1e4;
 
-    address TwinergyTreasury;
+    address treasury;
     address[] public _blacklistedAddresses;
 
     mapping(address => uint256) lockedTokens;
@@ -42,13 +43,14 @@ contract TRGY_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgrade
 
 
 
+
     /**
     * Events
      */
      event Mint(
         address indexed _account,
-        address indexed _TokenFrom,
-        address indexed _TokenTo
+        address indexed _Token,
+        uint256 _amount
     );
     event Deposit(
         address indexed _account,
@@ -57,7 +59,12 @@ contract TRGY_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgrade
         uint256 _mintAmount
     );
     event RemoveAddressFromBlacklist(address _address);
-
+ 
+    event Withdraw (
+        address indexed _account,
+        address indexed _token,
+        uint256 _amount
+    );
 
 
     function vault_init(
@@ -65,15 +72,15 @@ contract TRGY_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgrade
         address _FTM,
         uint256 _mintCap,
         uint256 _burnCap,
-        address _TwinergyTreasury,
-        address _FTMEUROracle
+        address _treasury,
+        address _PriceOracle
 
         ) external initializer {
         TRGY = _TRGY;
-        FTMEUROracle = _FTMEUROracle;
+        PriceOracle = _PriceOracle;
         mintCap = _getDecimal(_mintCap);
         burnCap = _getDecimal(_burnCap);
-        TwinergyTreasury = _TwinergyTreasury;
+        treasury = _treasury;
         FTM = _FTM;
         paused = false;
         __Ownable_init();
@@ -85,7 +92,7 @@ contract TRGY_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgrade
         _;
     }
 
-    // main funtions
+    // main functions
     function mint(uint256 _depositAmount) external nonReentrant isPaused {
         blockBlacklistedAddresses();
         uint256 _depositAmountWithDecimal = _getDecimal(_depositAmount);
@@ -100,11 +107,13 @@ contract TRGY_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgrade
         // transfer FTM tokens from user wallet to vault contract
         bool transferSuccess = IERC20(FTM).transferFrom(
             msg.sender,
-            TwinergyTreasury,
+            treasury,
             _depositAmountWithDecimal
         );
 
         if (!transferSuccess) revert();
+
+        ITreasury(treasury).increaseBalance(_depositAmount);
 
         userFTMBalance[msg.sender] += _depositAmountWithDecimal;
 
@@ -115,7 +124,7 @@ contract TRGY_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgrade
         if (netMintUser[msg.sender] == 0) {
             mintersAddresses.push(msg.sender);
         }
-        // uint256 FTMEUR =  WadRayMath.wadDiv(IFTMEUROracle(FTMEUROracle).getFTMEUR(), MULTIPLIER);
+        // uint256 FTMEUR =  WadRayMath.wadDiv(IPriceOracle(PriceOracle).getFTMEUR(), MULTIPLIER);
         uint256 _mintAmount =_depositAmountWithDecimal;
 
         ITRGY(TRGY).mint(msg.sender, _mintAmount);
@@ -124,8 +133,15 @@ contract TRGY_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgrade
 
         netMintGlobal += _mintAmount;
 
+        emit Mint(msg.sender, TRGY, _mintAmount);
+
         emit Deposit(msg.sender, FTM, _depositAmount, _mintAmount);
 
+    }
+
+    function withdraw(uint256 _amount, string memory _currency) external nonReentrant isPaused {
+        ITreasury(treasury).repay(msg.sender, _amount, _currency);
+        emit Withdraw(msg.sender, FTM, _amount);
     }
 
     // Control functuons
@@ -147,7 +163,7 @@ contract TRGY_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgrade
          burnCap = _getDecimal(_value);
     }
 
-    function blacklistAddresse(address _add) external nonReentrant onlyOwner returns(bool) {
+    function blacklistAddress(address _add) external nonReentrant onlyOwner returns(bool) {
         _blacklistedAddresses.push(_add);
         return true;
     }

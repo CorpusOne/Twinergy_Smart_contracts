@@ -5,9 +5,9 @@ import "@openzeppelin/contracts/security/ReentrancyGuard.sol";
 import "@openzeppelin/contracts/access/Ownable.sol";
 import "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
 
-import "./interfaces/IFTMEUROracle.sol";
+import "./interfaces/IPriceOracle.sol";
 
-contract FTMEUROracle is IFTMEUROracle,  Initializable,  Ownable, ReentrancyGuard {
+contract PriceOracle is IPriceOracle,  Initializable,  Ownable, ReentrancyGuard {
 
     uint256 FTMEUR = 3534;
     bool paused;
