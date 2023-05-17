@@ -6,15 +6,15 @@ import "@openzeppelin/contracts-upgradeable/security/ReentrancyGuardUpgradeable.
 import "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
 import "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
 
-import "./tokens/interfaces/ITwinERGY.sol";
+import "./tokens/interfaces/ITRGY.sol";
 import "./oracles/interfaces/IFTMEUROracle.sol";
 import "./libraries/WadRayMath.sol";
 
 
 
 
-contract TwinERGY_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgradeable {
-    address TwinERGY;
+contract TRGY_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgradeable {
+    address TRGY;
     address FTM;
 
     uint256 mintCap;
@@ -61,7 +61,7 @@ contract TwinERGY_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpg
 
 
     function vault_init(
-        address _TwinERGY,
+        address _TRGY,
         address _FTM,
         uint256 _mintCap,
         uint256 _burnCap,
@@ -69,7 +69,7 @@ contract TwinERGY_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpg
         address _FTMEUROracle
 
         ) external initializer {
-        TwinERGY = _TwinERGY;
+        TRGY = _TRGY;
         FTMEUROracle = _FTMEUROracle;
         mintCap = _getDecimal(_mintCap);
         burnCap = _getDecimal(_burnCap);
@@ -115,10 +115,10 @@ contract TwinERGY_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpg
         if (netMintUser[msg.sender] == 0) {
             mintersAddresses.push(msg.sender);
         }
-        uint256 FTMEUR =  WadRayMath.wadDiv(IFTMEUROracle(FTMEUROracle).getFTMEUR(), MULTIPLIER);
-        uint256 _mintAmount =_depositAmountWithDecimal * FTMEUR;
+        // uint256 FTMEUR =  WadRayMath.wadDiv(IFTMEUROracle(FTMEUROracle).getFTMEUR(), MULTIPLIER);
+        uint256 _mintAmount =_depositAmountWithDecimal;
 
-        ITwinERGY(TwinERGY).mint(msg.sender, _mintAmount);
+        ITRGY(TRGY).mint(msg.sender, _mintAmount);
 
         netMintUser[msg.sender] += _mintAmount;
 

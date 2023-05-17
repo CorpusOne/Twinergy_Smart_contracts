@@ -1,19 +1,19 @@
 const { ethers, upgrades } = require("hardhat");
 
 let tokens = {
-  TwinERGY: null,
+  TRGY: null,
 };
 
-async function deployTwinERGY() {
-  const TwinERGY = await ethers.getContractFactory("TwinERGY");
-  console.log(`deploying TwinERGY token`);
+async function deployTRGY() {
+  const TRGY = await ethers.getContractFactory("TRGY");
+  console.log(`deploying TRGY token`);
 
-  const TWtoken = await TwinERGY.deploy();
+  const TWtoken = await TRGY.deploy();
 
   await TWtoken.deployed();
   
-  console.log(`TwinERGY token is deployed at ${TWtoken.address}`);
-  tokens.TwinERGY = TWtoken.address;
+  console.log(`TRGY token is deployed at ${TWtoken.address}`);
+  tokens.TRGY = TWtoken.address;
   return TWtoken.address;
 }
 
@@ -29,6 +29,7 @@ async function deployFTMEUROracle() {
   return ftmEUROracle.address;
 }
 
+
 async function setVaultAddress(_name, _vaultAddress) {
   const token = await hre.ethers.getContractAt(`${_name}`, tokens[_name]);
 
@@ -40,7 +41,7 @@ async function setVaultAddress(_name, _vaultAddress) {
 
 
 async function main() {
-  const Vault = await ethers.getContractFactory("TwinERGY_Vault");
+  const Vault = await ethers.getContractFactory("TRGY_Vault");
 
   const mintCap = 2000;
   const burnCap = 2000;
@@ -48,22 +49,22 @@ async function main() {
   const treasury = "0x5dF61835a1FdA0657BCFc386ad3c2053f512Ea91"
 
   // deploy tokens and oracle contracts
-  const TwinERGY = await deployTwinERGY();
+  const TRGY = await deployTRGY();
 
   const FTMEUROracle = await deployFTMEUROracle();
 
   const vault = await upgrades.deployProxy(
     Vault,
-    [TwinERGY, FTMEUROracle, mintCap, burnCap, treasury, ftm],
+    [TRGY, FTMEUROracle, mintCap, burnCap, treasury, ftm],
     {
       initializer: "vault_init",
     }
   );
 
   await vault.deployed();
-  console.log("Twinergy Vault deployed to:", vault.address);
+  console.log("Trgy Vault deployed to:", vault.address);
 
-  await setVaultAddress("TwinERGY", vault.address);
+  await setVaultAddress("TRGY", vault.address);
 }
 
 main();

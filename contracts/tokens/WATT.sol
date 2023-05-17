@@ -6,10 +6,10 @@ import "@openzeppelin/contracts/token/ERC20/ERC20.sol";
 import "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol";
 import "@openzeppelin/contracts/utils/Context.sol";
 import "@openzeppelin/contracts/access/Ownable.sol";
-import "./interfaces/IKwH.sol";
+import "./interfaces/IWATT.sol";
 
 
-contract KwH is Context, IERC20, IKwH, Ownable, IERC20Metadata {
+contract WATT is Context, IERC20, IWATT, Ownable, IERC20Metadata {
     
     mapping(address => uint256) private _balances;
 
@@ -29,8 +29,8 @@ contract KwH is Context, IERC20, IKwH, Ownable, IERC20Metadata {
     address vault;
   
     constructor(){
-        _name = "KwH";
-        _symbol = "KwH";
+        _name = "WATT";
+        _symbol = "WATT";
     }
 
     //  OnlyVault modifier

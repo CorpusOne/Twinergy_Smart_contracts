@@ -4,7 +4,7 @@ pragma solidity ^0.8.9;
 /**
  * @dev Interface of the Tokens to be used by 
  */
-interface ITwinERGY {
+interface IWATT {
     /**
      * @dev Amount of Tokens to be minted for a user
      */
@@ -26,5 +26,4 @@ interface ITwinERGY {
     function getGlobalMint() external returns (uint256);
 
    
-    
 }

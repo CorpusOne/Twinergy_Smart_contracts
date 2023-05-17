@@ -6,10 +6,10 @@ import "@openzeppelin/contracts/token/ERC20/ERC20.sol";
 import "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol";
 import "@openzeppelin/contracts/utils/Context.sol";
 import "@openzeppelin/contracts/access/Ownable.sol";
-import "./interfaces/ITwinERGY.sol";
+import "./interfaces/ITRGY.sol";
 
 
-contract TwinERGY is Context, IERC20, ITwinERGY, Ownable, IERC20Metadata {
+contract TRGY is Context, IERC20, ITRGY, Ownable, IERC20Metadata {
     
     mapping(address => uint256) private _balances;
 
@@ -29,8 +29,8 @@ contract TwinERGY is Context, IERC20, ITwinERGY, Ownable, IERC20Metadata {
     address vault;
   
     constructor(){
-        _name = "TwinERGY";
-        _symbol = "TwinERGY";
+        _name = "TRGY";
+        _symbol = "TRGY";
     }
 
 

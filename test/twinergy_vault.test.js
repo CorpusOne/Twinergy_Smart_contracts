@@ -2,29 +2,29 @@ const { expect } = require("chai");
 const { ethers, upgrades } = require("hardhat");
 
 let tokens = {
-  TwinERGY: null,
+  TRGY: null,
   FTM: null,
 };
 const mintCap = 2000;
 const burnCap = 2000;
 const treasury = "0x9a98a97273282438B8EBf542f7E172D9F7F151B2";
 let FTM;
-let TwinERGY;
+let TRGY;
 let FTMEUROracle;
 let faucet;
 
-// Deploy TwinERGY token
-async function deployTwinERGY() {
-  const TwinERGY = await ethers.getContractFactory("TwinERGY");
-  console.log(`deploying TwinERGY token`);
+// Deploy TRGY token
+async function deployTRGY() {
+  const TRGY = await ethers.getContractFactory("TRGY");
+  console.log(`deploying TRGY token`);
 
-  const TWtoken = await TwinERGY.deploy();
+  const TWtoken = await TRGY.deploy();
 
-  const TwinERG = await TWtoken.deployed();
+  const TRG = await TWtoken.deployed();
   
-  console.log(`TwinERGY token is deployed at ${TwinERG.address}`);
-  tokens.TwinERGY = TwinERG.address;
-  return TwinERG;
+  console.log(`TRGY token is deployed at ${TRG.address}`);
+  tokens.TRGY = TRG.address;
+  return TRG;
 }
 
 // Deploy Oracle
@@ -73,21 +73,21 @@ async function deploy(){
 
 
   // deploy token and oracle contracts
-  TwinERGY = await deployTwinERGY();
+  TRGY = await deployTRGY();
   FTMEUROracle = await deployFTMEUROracle()
 
   // Deploy Faucet
   faucet = await deployFaucet()
 }
 
-describe("Testing TwinERGY Token, TwinERGY Vault, Oracle", function () {
+describe("Testing TRGY Token, TRGY Vault, Oracle", function () {
   let Vault;
   let _vault;
   let _owner;
-  let _twinERGY_Bal;
+  let _tRGY_Bal;
 
   before(async() => {
-      Vault = await ethers.getContractFactory("TwinERGY_Vault");
+      Vault = await ethers.getContractFactory("TRGY_Vault");
 
       // Run main deployer
       await deploy();
@@ -104,7 +104,7 @@ describe("Testing TwinERGY Token, TwinERGY Vault, Oracle", function () {
       
       const vault = await upgrades.deployProxy(
         Vault,
-        [TwinERGY.address, FTM.address, mintCap, burnCap, treasury, FTMEUROracle],
+        [TRGY.address, FTM.address, mintCap, burnCap, treasury, FTMEUROracle],
         {
           initializer: "vault_init",
         }
@@ -112,13 +112,13 @@ describe("Testing TwinERGY Token, TwinERGY Vault, Oracle", function () {
 
       
       _vault = await vault.deployed();
-      console.log("Twinergy Vault deployed to:", _vault.address);
+      console.log("Trgy Vault deployed to:", _vault.address);
 
       // Approve vault spending on FTM
       await FTM.approve(_vault.address, ethers.utils.parseEther("100"))
 
-      // configure TwinERGY with vault
-      await TwinERGY.addVaultAddress(_vault.address);
+      // configure TRGY with vault
+      await TRGY.addVaultAddress(_vault.address);
 
   })
 
@@ -130,15 +130,15 @@ describe("Testing TwinERGY Token, TwinERGY Vault, Oracle", function () {
       expect(ftm_totalsupply).to.greaterThan(ftmBalance);
   })
 
-  it("Should mint TwinERGY token", async () => {
-    let twinERGY_Bal = await TwinERGY.balanceOf(_owner.address);
-    _twinERGY_Bal = Number(twinERGY_Bal._hex)
-    expect(_twinERGY_Bal).to.greaterThan(0);
+  it("Should mint TRGY token", async () => {
+    let tRGY_Bal = await TRGY.balanceOf(_owner.address);
+    _tRGY_Bal = Number(tRGY_Bal._hex)
+    expect(_tRGY_Bal).to.greaterThan(0);
   })
 
  
 
-  it("Should pause TwinERGY vault", async () => {
+  it("Should pause TRGY vault", async () => {
       await _vault.pauseVault()
       let paused = await _vault.paused()
       expect(paused).to.equal(true);
@@ -153,9 +153,9 @@ describe("Testing TwinERGY Token, TwinERGY Vault, Oracle", function () {
    
   })
 
-  it("Should not mint TwinERGY Token", async () => {
-    let twinERGY_Bal = await TwinERGY.balanceOf(_owner.address);
-    expect(Number(twinERGY_Bal._hex)).to.equal(_twinERGY_Bal);
+  it("Should not mint TRGY Token", async () => {
+    let tRGY_Bal = await TRGY.balanceOf(_owner.address);
+    expect(Number(tRGY_Bal._hex)).to.equal(_tRGY_Bal);
   })
 
   it("Should unpause vault", async () => {
@@ -171,9 +171,9 @@ describe("Testing TwinERGY Token, TwinERGY Vault, Oracle", function () {
     expect(ftm_totalsupply).to.greaterThan(ftmBalance);
   })
 
-  it("Should mint TwinERGY Token", async () => {
-  let twinERGY_Bal = await TwinERGY.balanceOf(_owner.address);
-  expect(Number(twinERGY_Bal._hex)).to.greaterThan(0);
+  it("Should mint TRGY Token", async () => {
+  let tRGY_Bal = await TRGY.balanceOf(_owner.address);
+  expect(Number(tRGY_Bal._hex)).to.greaterThan(0);
   })
     
 });
