@@ -72,12 +72,10 @@ contract TRGY_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgrade
         address _FTM,
         uint256 _mintCap,
         uint256 _burnCap,
-        address _treasury,
-        address _PriceOracle
+        address _treasury
 
         ) external initializer {
         TRGY = _TRGY;
-        PriceOracle = _PriceOracle;
         mintCap = _getDecimal(_mintCap);
         burnCap = _getDecimal(_burnCap);
         treasury = _treasury;

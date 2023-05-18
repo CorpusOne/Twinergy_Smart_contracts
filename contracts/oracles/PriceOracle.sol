@@ -1,18 +1,22 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.9;
 
-import "@openzeppelin/contracts/security/ReentrancyGuard.sol";
-import "@openzeppelin/contracts/access/Ownable.sol";
+import "@openzeppelin/contracts-upgradeable/security/ReentrancyGuardUpgradeable.sol";
+import "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
 import "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
 
 import "./interfaces/IPriceOracle.sol";
 
-contract PriceOracle is IPriceOracle,  Initializable,  Ownable, ReentrancyGuard {
+contract PriceOracle is IPriceOracle,  Initializable,  OwnableUpgradeable, ReentrancyGuardUpgradeable {
 
-    uint256 FTMEUR = 3534;
+    uint256 FTMEUR;
     bool paused;
 
-    // function oracle_init() initializer external {}
+    function oracle_init() initializer external {
+          paused = false;
+        __Ownable_init();
+    }
+
 
     // Modifiers
     modifier isPaused {
