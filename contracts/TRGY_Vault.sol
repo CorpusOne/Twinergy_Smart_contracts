@@ -55,16 +55,15 @@ contract TRGY_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgrade
     event Deposit(
         address indexed _account,
         address indexed _token,
-        uint256 _depositAmount,
-        uint256 _mintAmount
+        uint256 _depositAmount
     );
-    event RemoveAddressFromBlacklist(address _address);
- 
     event Withdraw (
         address indexed _account,
         address indexed _token,
         uint256 _amount
     );
+    event AddAddressToBlacklist(address _address);
+    event RemoveAddressFromBlacklist(address _address);
 
 
     function vault_init(
@@ -73,13 +72,12 @@ contract TRGY_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgrade
         uint256 _mintCap,
         uint256 _burnCap,
         address _treasury
-
         ) external initializer {
         TRGY = _TRGY;
+        FTM = _FTM;
         mintCap = _getDecimal(_mintCap);
         burnCap = _getDecimal(_burnCap);
         treasury = _treasury;
-        FTM = _FTM;
         paused = false;
         __Ownable_init();
     }
@@ -133,7 +131,7 @@ contract TRGY_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgrade
 
         emit Mint(msg.sender, TRGY, _mintAmount);
 
-        emit Deposit(msg.sender, FTM, _depositAmount, _mintAmount);
+        emit Deposit(msg.sender, FTM, _depositAmount);
 
     }
 
@@ -153,6 +151,11 @@ contract TRGY_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgrade
        return false;
     }
 
+    function addPriceOracle(address _address) external nonReentrant onlyOwner{
+       require(_address != address(0), "address cannot be a zero address");
+       PriceOracle = _address;
+    }
+
     function setMintCap(uint256 _value) external nonReentrant onlyOwner {
          mintCap = _getDecimal(_value);
     }
@@ -161,8 +164,12 @@ contract TRGY_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgrade
          burnCap = _getDecimal(_value);
     }
 
+     /**
+    * Add from blacklist
+     */
     function blacklistAddress(address _add) external nonReentrant onlyOwner returns(bool) {
         _blacklistedAddresses.push(_add);
+        emit AddAddressToBlacklist(_add);
         return true;
     }
 

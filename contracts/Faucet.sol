@@ -2,9 +2,7 @@
 pragma solidity ^0.8.9;
 import "@openzeppelin/contracts/access/Ownable.sol";
 
-import "./tokens/interfaces/IFTM.sol";
-
-
+import "./tokens/interfaces/IFFTM.sol";
 
 
 contract Faucet is Ownable {
@@ -17,7 +15,7 @@ contract Faucet is Ownable {
     
 
     function getAsset(string memory currency, address receiver) external returns(bool) {
-        bool success = FTMInterface(Tokens[currency]).mint(receiver, 1000000000 ether);
+        bool success = FFTMInterface(Tokens[currency]).mint(receiver, 1000000000 ether);
         return success;
     }
 }

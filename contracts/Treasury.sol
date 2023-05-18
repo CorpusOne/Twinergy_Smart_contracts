@@ -8,7 +8,7 @@ import "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
 
 import "./interfaces/ITreasury.sol";
 
-contract FTMTreasury is ITreasury,  Initializable, ReentrancyGuardUpgradeable, OwnableUpgradeable {
+contract Treasury is ITreasury,  Initializable, ReentrancyGuardUpgradeable, OwnableUpgradeable {
      uint256 balance;
      address TRGY_vault;
 
@@ -25,10 +25,8 @@ contract FTMTreasury is ITreasury,  Initializable, ReentrancyGuardUpgradeable, O
     );
 
      function treasury_init(
-        address _TRGY_vault,
         address _FTM
         ) external initializer {
-        TRGY_vault = _TRGY_vault;
         currencies["FTM"] = _FTM;
         paused = false;
         __Ownable_init();
@@ -65,12 +63,12 @@ contract FTMTreasury is ITreasury,  Initializable, ReentrancyGuardUpgradeable, O
     // Repay 
     function repay(address _to, uint256 _amount, string memory _currency) external isPaused nonReentrant onlyVault {  
           uint256 amtWithDecimal = _getDecimal(_amount);
-
           require(
             IERC20(currencies[_currency]).balanceOf(address(this)) >=
                 amtWithDecimal,
             "Insufficient balance"
-        );
+            );
+         IERC20(currencies[_currency]).approve(address(this), amtWithDecimal);
          bool transferSuccess = IERC20(currencies[_currency]).transferFrom(address(this), _to, amtWithDecimal);
 
          if (!transferSuccess) revert();
@@ -78,6 +76,12 @@ contract FTMTreasury is ITreasury,  Initializable, ReentrancyGuardUpgradeable, O
          balance -= _amount;
 
          emit Withdraw(msg.sender, currencies[_currency], _amount);
+    }
+
+    // Add TRGY vault
+    function addTRGYVault(address _vault) external onlyOwner nonReentrant  {
+        require(_vault != address(0), "address cannot be a zero address");
+        TRGY_vault = _vault;
     }
 
     // View balance 
@@ -101,6 +105,7 @@ contract FTMTreasury is ITreasury,  Initializable, ReentrancyGuardUpgradeable, O
     }
 
     function addCurrency(string memory _currency, address _token) external nonReentrant onlyOwner {
+       require(_token != address(0), "address cannot be a zero address");
        currencies[_currency] = _token;
     }
 

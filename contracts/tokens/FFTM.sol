@@ -6,9 +6,9 @@ import "@openzeppelin/contracts/access/Ownable.sol";
 import "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol";
 import "@openzeppelin/contracts/utils/Context.sol";
 
-import "./interfaces/IFTM.sol";
+import "./interfaces/IFFTM.sol";
 
-contract FTM is Context, FTMInterface, IERC20, Ownable, IERC20Metadata {
+contract FFTM is Context, FFTMInterface, IERC20, Ownable, IERC20Metadata {
     // address private vault;
 
     mapping(address => uint256) private _balances;
@@ -21,8 +21,8 @@ contract FTM is Context, FTMInterface, IERC20, Ownable, IERC20Metadata {
     string private _symbol;
 
     constructor() {
-        _name = "FTM";
-        _symbol = "FTM";
+        _name = "FFTM";
+        _symbol = "FFTM";
         _mint(msg.sender, 1);
     }
 

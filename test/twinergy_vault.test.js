@@ -3,14 +3,13 @@ const { ethers, upgrades } = require("hardhat");
 
 let tokens = {
   TRGY: null,
-  FTM: null,
+  FFTM: null,
 };
 const mintCap = 2000;
 const burnCap = 2000;
-const treasury = "0x9a98a97273282438B8EBf542f7E172D9F7F151B2";
-let FTM;
+let treasury;
+let FFTM;
 let TRGY;
-let FTMEUROracle;
 let faucet;
 
 // Deploy TRGY token
@@ -20,44 +19,31 @@ async function deployTRGY() {
 
   const TWtoken = await TRGY.deploy();
 
-  const TRG = await TWtoken.deployed();
+  const _TRGY = await TWtoken.deployed();
   
-  console.log(`TRGY token is deployed at ${TRG.address}`);
-  tokens.TRGY = TRG.address;
-  return TRG;
+  console.log(`TRGY token is deployed at ${_TRGY.address}`);
+  tokens.TRGY = _TRGY.address;
+  return _TRGY;
 }
 
-// Deploy Oracle
-async function deployFTMEUROracle() {
-  const FTMEUROracle = await ethers.getContractFactory("FTMEUROracle");
-  console.log("deploying FTMEUR oracle");
+// Deploy Test FFTM
+async function deployFFTM() {
+  const FFTM = await ethers.getContractFactory("FFTM");
+  console.log(`deploying test FFTM token`);
 
-  const ftmEUROracle = await FTMEUROracle.deploy();
+  const _FFTM = await FFTM.deploy();
 
-  await ftmEUROracle.deployed();
-
-  console.log(`FTMEUROracle is deployed is ${ftmEUROracle.address}`);
-  return ftmEUROracle.address;
-}
-
-// Deploy Test FTM
-async function deployFTM() {
-  const FTM = await ethers.getContractFactory("FTM");
-  console.log(`deploying test FTM token`);
-
-  const _FTM = await FTM.deploy();
-
-  const ftm = await _FTM.deployed();
+  const fftm = await _FFTM.deployed();
   
-  console.log(`FTM token is deployed at ${ftm.address}`);
-  tokens.FTM = ftm.address;
-  return ftm;
+  console.log(`FTM token is deployed at ${fftm.address}`);
+  tokens.FFTM = fftm.address;
+  return fftm;
 }
 
 // Deploy Faucet
 async function deployFaucet() {
   const Faucet = await ethers.getContractFactory("Faucet");
-  console.log(`deploying FTM Faucet`);
+  console.log(`deploying FFTM Faucet`);
 
   const _Faucet = await Faucet.deploy();
 
@@ -67,24 +53,46 @@ async function deployFaucet() {
   return faucet;
 }
 
+// Deploy Treasury
+async function deployTreasury() {
+  const Treasury = await ethers.getContractFactory("Treasury");
+  console.log(`deploying  Treasury`);
+
+  const _Treasury = await upgrades.deployProxy(
+    Treasury,
+    [FFTM.address],
+    {
+      initializer: "treasury_init",
+    }
+  );
+
+   const treasury = await _Treasury.deployed();
+  
+  console.log(`Treasury token is deployed at ${treasury.address}`);
+  return treasury;
+}
+
 // Main deploy function
 async function deploy(){
-  FTM = await deployFTM()
-
+  // Deploy FFTM
+  FFTM = await deployFFTM()
 
   // deploy token and oracle contracts
   TRGY = await deployTRGY();
-  FTMEUROracle = await deployFTMEUROracle()
 
   // Deploy Faucet
   faucet = await deployFaucet()
+
+  // Deploy Treasury
+  treasury = await deployTreasury()
+ 
 }
 
-describe("Testing TRGY Token, TRGY Vault, Oracle", function () {
+describe("Testing TRGY Token, TRGY Vault and Treasury", function () {
   let Vault;
   let _vault;
   let _owner;
-  let _tRGY_Bal;
+  let _TRGY_Bal;
 
   before(async() => {
       Vault = await ethers.getContractFactory("TRGY_Vault");
@@ -93,18 +101,18 @@ describe("Testing TRGY Token, TRGY Vault, Oracle", function () {
       await deploy();
 
       // Configure faucet
-      await faucet.setToken("FTM", FTM.address)
+      await faucet.setToken("FFTM", FFTM.address)
 
       // send FTM to ethers owner
       const [owner] = await ethers.getSigners();
       _owner = owner;
     
-      await faucet.getAsset("FTM", owner.address)
+      await faucet.getAsset("FFTM", owner.address)
         
       
       const vault = await upgrades.deployProxy(
         Vault,
-        [TRGY.address, FTM.address, mintCap, burnCap, treasury, FTMEUROracle],
+        [TRGY.address, FFTM.address, mintCap, burnCap, treasury.address],
         {
           initializer: "vault_init",
         }
@@ -112,31 +120,35 @@ describe("Testing TRGY Token, TRGY Vault, Oracle", function () {
 
       
       _vault = await vault.deployed();
-      console.log("Trgy Vault deployed to:", _vault.address);
+      console.log("TRGY Vault deployed at:", _vault.address);
 
-      // Approve vault spending on FTM
-      await FTM.approve(_vault.address, ethers.utils.parseEther("100"))
+      // Approve vault spending on FFTM
+      await FFTM.approve(_vault.address, ethers.utils.parseEther("100"))
 
-      // configure TRGY with vault
+      // configuring
       await TRGY.addVaultAddress(_vault.address);
-
+      await treasury.addTRGYVault(_vault.address);
   })
 
 
-  it("Should deposit FTM token ", async () => {
+  it("Should deposit FFTM token ", async () => {
       await _vault.mint(10);
-      let ftm_totalsupply = await FTM.totalSupply();
-      let ftmBalance = await FTM.balanceOf(_owner.address)
+      let ftm_totalsupply = await FFTM.totalSupply();
+      let ftmBalance = await FFTM.balanceOf(_owner.address)
       expect(ftm_totalsupply).to.greaterThan(ftmBalance);
   })
 
   it("Should mint TRGY token", async () => {
-    let tRGY_Bal = await TRGY.balanceOf(_owner.address);
-    _tRGY_Bal = Number(tRGY_Bal._hex)
-    expect(_tRGY_Bal).to.greaterThan(0);
+    let TRGY_Bal = await TRGY.balanceOf(_owner.address);
+    _TRGY_Bal = Number(TRGY_Bal._hex)
+    expect(_TRGY_Bal).to.greaterThan(0);
   })
 
- 
+  it("Should withdraw FFTM token", async () => {
+    await _vault.withdraw(2, "FTM")
+    let ftmBalance = await FFTM.balanceOf(_owner.address)
+    expect(999999992000000000000000001n).to.equal(ftmBalance);
+  })
 
   it("Should pause TRGY vault", async () => {
       await _vault.pauseVault()
@@ -154,8 +166,15 @@ describe("Testing TRGY Token, TRGY Vault, Oracle", function () {
   })
 
   it("Should not mint TRGY Token", async () => {
-    let tRGY_Bal = await TRGY.balanceOf(_owner.address);
-    expect(Number(tRGY_Bal._hex)).to.equal(_tRGY_Bal);
+    let TRGY_Bal = await TRGY.balanceOf(_owner.address);
+    expect(Number(TRGY_Bal._hex)).to.equal(_TRGY_Bal);
+  })
+  it("Should not withdraw FFTM token", async () => {
+    try {
+      await _vault.withdraw(2, "FTM")
+    } catch (error) {
+      expect(error.message).to.equal("VM Exception while processing transaction: reverted with reason string 'All activities have been haulted'");
+    }
   })
 
   it("Should unpause vault", async () => {
@@ -166,14 +185,20 @@ describe("Testing TRGY Token, TRGY Vault, Oracle", function () {
 
   it("Should deposit FTM Token", async () => {
     await _vault.mint(10);
-    let ftm_totalsupply = await FTM.totalSupply();
-    let ftmBalance = await FTM.balanceOf(_owner.address)
+    let ftm_totalsupply = await FFTM.totalSupply();
+    let ftmBalance = await FFTM.balanceOf(_owner.address)
     expect(ftm_totalsupply).to.greaterThan(ftmBalance);
   })
 
   it("Should mint TRGY Token", async () => {
   let tRGY_Bal = await TRGY.balanceOf(_owner.address);
   expect(Number(tRGY_Bal._hex)).to.greaterThan(0);
+  })
+
+  it("Should withdraw FFTM token", async () => {
+    await _vault.withdraw(2, "FTM")
+    let ftmBalance = await FFTM.balanceOf(_owner.address)
+    expect(999999984000000000000000001n).to.equal(ftmBalance);
   })
     
 });

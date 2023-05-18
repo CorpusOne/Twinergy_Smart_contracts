@@ -48,11 +48,9 @@ contract Energy_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgra
     // Initialize
     function vault_init(
         address _WATT,
-        address _DRR,
-        address _PriceOracle
+        address _DRR
         ) external initializer {
         WATT = _WATT;
-        PriceOracle = _PriceOracle;
         DRR = _DRR;
         paused = false;
         __Ownable_init();
@@ -65,26 +63,26 @@ contract Energy_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgra
     }
 
     // Mint WATT tokens
-    function mintWATT(uint256 _amount, address _to) external nonReentrant onlyOwner isPaused {
+    function mintWATT(uint256 _amount, address _account) external nonReentrant onlyOwner isPaused {
         uint256 amtWithDecimal = _getDecimal(_amount);
-        bool transferSuccess = IWATT(WATT).mint(_to, amtWithDecimal);
+        bool transferSuccess = IWATT(WATT).mint(address(this), amtWithDecimal);
         if (!transferSuccess) revert();
          /**
          * if this is user's first mint, add to minters list
          */
-        if (wattNetMintUser[_to] == 0) {
-            mintersAddresses.push(_to);
+        if (wattNetMintUser[_account] == 0) {
+            mintersAddresses.push(_account);
         }
-        wattNetMintUser[_to] += _amount;
+        wattNetMintUser[_account] += _amount;
 
         wattNetMintGlobal += _amount;
-        emit Mint(_to, WATT, _amount);
+        emit Mint(_account, WATT, _amount);
     }
 
     // Burn WATT tokens
     function burnWATT(uint256 _amount, address _account) external nonReentrant onlyOwner isPaused {
         uint256 amtWithDecimal = _getDecimal(_amount);
-        bool burnSuccess = IWATT(WATT).burn(_account, amtWithDecimal);
+        bool burnSuccess = IWATT(WATT).burn(address(this), amtWithDecimal);
         if (!burnSuccess) revert();
 
         wattNetMintUser[_account] -= _amount;
@@ -94,26 +92,26 @@ contract Energy_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgra
     }
 
     // Mint DRR tokens
-    function mintDRR(uint256 _amount, address _to) external nonReentrant onlyOwner isPaused {
+    function mintDRR(uint256 _amount, address _account) external nonReentrant onlyOwner isPaused {
         uint256 amtWithDecimal = _getDecimal(_amount);
-        bool transferSuccess = IDRR(DRR).mint(_to, amtWithDecimal);
+        bool transferSuccess = IDRR(DRR).mint(address(this), amtWithDecimal);
         if (!transferSuccess) revert();
          /**
          * if this is user's first mint, add to minters list
          */
-        if (drrNetMintUser[_to] == 0) {
-            mintersAddresses.push(_to);
+        if (drrNetMintUser[_account] == 0) {
+            mintersAddresses.push(_account);
         }
-        drrNetMintUser[_to] += _amount;
+        drrNetMintUser[_account] += _amount;
 
         drrNetMintGlobal += _amount;
-        emit Mint(_to, DRR, _amount);
+        emit Mint(_account, DRR, _amount);
     }
     
     // Burn DRR tokens
     function burnDRR(uint256 _amount, address _account) external nonReentrant onlyOwner isPaused {
         uint256 amtWithDecimal = _getDecimal(_amount);
-        bool burnSuccess = IDRR(DRR).burn(_account, amtWithDecimal);
+        bool burnSuccess = IDRR(DRR).burn(address(this), amtWithDecimal);
         if (!burnSuccess) revert();
 
         drrNetMintUser[_account] -= _amount;
@@ -132,6 +130,12 @@ contract Energy_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgra
     function unPauseVault() external nonReentrant onlyOwner returns(bool){
        paused = false;
        return false;
+    }
+
+    // Add PriceOracle vault
+    function addPriceOracle(address _oracle) external onlyOwner isPaused {
+        require(_oracle != address(0), "address cannot be a zero address");
+        PriceOracle = _oracle;
     }
 
 

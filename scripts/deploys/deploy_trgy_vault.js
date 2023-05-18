@@ -17,16 +17,31 @@ async function deployTRGY() {
   return TWtoken.address;
 }
 
-async function deployFTMEUROracle() {
-  const FTMEUROracle = await ethers.getContractFactory("FTMEUROracle");
-  console.log("deploying FTMEUR oracle");
 
-  const ftmEUROracle = await FTMEUROracle.deploy();
+async function deployTreasury(FTM) {
+  const Treasury = await ethers.getContractFactory("Treasury");
+  console.log("deploying Treasury");
 
-  await ftmEUROracle.deployed();
+  const treasury = await upgrades.deployProxy(
+    Treasury,
+    [FTM],
+    {
+      initializer: "treasury_init",
+    }
+  );
 
-  console.log(`FTMEUROracle is deployed is ${ftmEUROracle.address}`);
-  return ftmEUROracle.address;
+  await treasury.deployed();
+
+  console.log(`Treasury is deployed at ${treasury.address}`);
+  return treasury.address;
+}
+
+async function setVaultAddressToTreasury(_treasury, _vaultAddress) {
+  const treasury = await hre.ethers.getContractAt("Treasury", _treasury);
+
+  const txn = await treasury.addTRGYVault(_vaultAddress);
+
+  console.log(`Set Vault address on Treasury:`, txn.hash);
 }
 
 
@@ -42,29 +57,30 @@ async function setVaultAddress(_name, _vaultAddress) {
 
 async function main() {
   const Vault = await ethers.getContractFactory("TRGY_Vault");
+  console.log("deploying TRGY Vault");
 
   const mintCap = 2000;
   const burnCap = 2000;
-  const ftm = "0x5dF61835a1FdA0657BCFc386ad3c2053f512Ea91"
-  const treasury = "0x5dF61835a1FdA0657BCFc386ad3c2053f512Ea91"
+  const FTM = "0x5dF61835a1FdA0657BCFc386ad3c2053f512Ea91"
+  const treasury = await deployTreasury(FTM)
 
   // deploy tokens and oracle contracts
   const TRGY = await deployTRGY();
 
-  const FTMEUROracle = await deployFTMEUROracle();
-
   const vault = await upgrades.deployProxy(
     Vault,
-    [TRGY, FTMEUROracle, mintCap, burnCap, treasury, ftm],
+    [TRGY, FTM, mintCap, burnCap, treasury],
     {
       initializer: "vault_init",
     }
   );
 
   await vault.deployed();
-  console.log("Trgy Vault deployed to:", vault.address);
+
+  console.log("TRGY Vault deployed to:", vault.address);
 
   await setVaultAddress("TRGY", vault.address);
+  await setVaultAddressToTreasury(treasury, vault.address)
 }
 
 main();
