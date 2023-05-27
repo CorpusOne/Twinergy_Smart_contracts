@@ -21,7 +21,7 @@ contract MeterReadings is IMeterReadings,  Initializable, ReentrancyGuardUpgrade
     mapping (address => string) dwellinIds;
     mapping(address => Reading[]) readings;
 
-    function oracle_init() external initializer {
+    function init() external initializer {
         paused = false;
         __Ownable_init();
     }
