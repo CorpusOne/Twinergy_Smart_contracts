@@ -44,14 +44,14 @@ contract Treasury is ITreasury,  Initializable, ReentrancyGuardUpgradeable, Owna
 
     // Withdraw
     function withdraw(address _to, uint256 _amount, string memory _currency) external isPaused nonReentrant onlyOwner {
-          uint256 amtWithDecimal = _getDecimal(_amount);
+       
 
           require(
             IERC20(currencies[_currency]).balanceOf(address(this)) >=
-                amtWithDecimal,
+                _amount,
             "Insufficient balance"
         );
-         bool transferSuccess = IERC20(currencies[_currency]).transferFrom(address(this),_to, amtWithDecimal);
+         bool transferSuccess = IERC20(currencies[_currency]).transferFrom(address(this),_to, _amount);
 
          if (!transferSuccess) revert();
 
@@ -62,14 +62,14 @@ contract Treasury is ITreasury,  Initializable, ReentrancyGuardUpgradeable, Owna
 
     // Repay 
     function repay(address _to, uint256 _amount, string memory _currency) external isPaused nonReentrant onlyVault {  
-          uint256 amtWithDecimal = _getDecimal(_amount);
+         
           require(
             IERC20(currencies[_currency]).balanceOf(address(this)) >=
-                amtWithDecimal,
+                _amount,
             "Insufficient balance"
             );
-         IERC20(currencies[_currency]).approve(address(this), amtWithDecimal);
-         bool transferSuccess = IERC20(currencies[_currency]).transferFrom(address(this), _to, amtWithDecimal);
+         IERC20(currencies[_currency]).approve(address(this), _amount);
+         bool transferSuccess = IERC20(currencies[_currency]).transferFrom(address(this), _to, _amount);
 
          if (!transferSuccess) revert();
 
@@ -109,10 +109,5 @@ contract Treasury is ITreasury,  Initializable, ReentrancyGuardUpgradeable, Owna
        currencies[_currency] = _token;
     }
 
-    // Utility functions
-    function _getDecimal(uint256 amount) internal virtual returns (uint256) {
-        uint256 decimalAmount;
-        decimalAmount = amount * 1e18;
-        return decimalAmount;
-    }
+  
 }

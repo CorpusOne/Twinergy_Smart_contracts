@@ -77,27 +77,27 @@ async function deploy(){
   
   
     it("Should mint WATT token ", async () => {
-        await _vault.mintWATT(10, _owner.address);
+        await _vault.mintWATT(ethers.utils.parseUnits(String(10), "ether"), _owner.address);
         let watt_totalsupply = await WATT.totalSupply();
         let wattBalance = await WATT.balanceOf(_owner.address)
         expect(watt_totalsupply).to.greaterThan(wattBalance);
     })
   
     it("Should burn WATT token", async () => {
-        await _vault.burnWATT(10, _owner.address);
+        await _vault.burnWATT(ethers.utils.parseUnits(String(10), "ether"), _owner.address);
         let watt_totalsupply = await WATT.totalSupply();
         expect(watt_totalsupply).to.equal(0);
     })
 
     it("Should mint DRR token ", async () => {
-        await _vault.mintDRR(10, _owner.address);
+        await _vault.mintDRR(ethers.utils.parseUnits(String(10), "ether"), _owner.address);
         let drr_totalsupply = await DRR.totalSupply();
         let drrBalance = await DRR.balanceOf(_owner.address)
         expect(drr_totalsupply).to.greaterThan(drrBalance);
     })
   
     it("Should burn DRR token", async () => {
-        await _vault.burnDRR(10, _owner.address);
+        await _vault.burnDRR(ethers.utils.parseUnits(String(10), "ether"), _owner.address);
         let drr_totalsupply = await DRR.totalSupply();
         expect(drr_totalsupply).to.equal(0);
     })
@@ -112,7 +112,7 @@ async function deploy(){
   
     it("Should not mint WATT token ", async () => {
         try {
-            await _vault.mintWATT(10, _owner.address);
+            await _vault.mintWATT(ethers.utils.parseUnits(String(10), "ether"), _owner.address);
           } catch (error) {
             expect(error.message).to.equal("VM Exception while processing transaction: reverted with reason string 'All activities have been haulted'");
           }
@@ -120,7 +120,7 @@ async function deploy(){
   
     it("Should not burn WATT token", async () => {
         try {
-            await _vault.burnWATT(10, _owner.address);
+            await _vault.burnWATT(ethers.utils.parseUnits(String(10), "ether"), _owner.address);
           } catch (error) {
             expect(error.message).to.equal("VM Exception while processing transaction: reverted with reason string 'All activities have been haulted'");
           }
@@ -128,7 +128,7 @@ async function deploy(){
 
     it("Should not mint DRR token ", async () => {
         try {
-            await _vault.mintDRR(10, _owner.address);
+            await _vault.mintDRR(ethers.utils.parseUnits(String(10), "ether"), _owner.address);
           } catch (error) {
             expect(error.message).to.equal("VM Exception while processing transaction: reverted with reason string 'All activities have been haulted'");
           }
@@ -136,7 +136,7 @@ async function deploy(){
   
     it("Should not burn DRR token", async () => {
         try {
-            await _vault.burnDRR(10, _owner.address);
+            await _vault.burnDRR(ethers.utils.parseUnits(String(10), "ether"), _owner.address);
           } catch (error) {
             expect(error.message).to.equal("VM Exception while processing transaction: reverted with reason string 'All activities have been haulted'");
           }
@@ -149,27 +149,27 @@ async function deploy(){
   })
   
   it("Should mint WATT token ", async () => {
-    await _vault.mintWATT(10, _owner.address);
+    await _vault.mintWATT(ethers.utils.parseUnits(String(10), "ether"), _owner.address);
     let watt_totalsupply = await WATT.totalSupply();
     let wattBalance = await WATT.balanceOf(_owner.address)
     expect(watt_totalsupply).to.greaterThan(wattBalance);
 })
 
 it("Should burn WATT token", async () => {
-    await _vault.burnWATT(10, _owner.address);
+    await _vault.burnWATT(ethers.utils.parseUnits(String(10), "ether"), _owner.address);
     let watt_totalsupply = await WATT.totalSupply();
     expect(watt_totalsupply).to.equal(0);
 })
 
 it("Should mint DRR token ", async () => {
-    await _vault.mintDRR(10, _owner.address);
+    await _vault.mintDRR(ethers.utils.parseUnits(String(10), "ether"), _owner.address);
     let drr_totalsupply = await DRR.totalSupply();
     let drrBalance = await DRR.balanceOf(_owner.address)
     expect(drr_totalsupply).to.greaterThan(drrBalance);
 })
 
 it("Should burn DRR token", async () => {
-    await _vault.burnDRR(10, _owner.address);
+    await _vault.burnDRR(ethers.utils.parseUnits(String(10), "ether"), _owner.address);
     let drr_totalsupply = await DRR.totalSupply();
     expect(drr_totalsupply).to.equal(0);
 })

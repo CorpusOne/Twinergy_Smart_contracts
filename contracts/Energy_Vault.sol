@@ -64,8 +64,8 @@ contract Energy_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgra
 
     // Mint WATT tokens
     function mintWATT(uint256 _amount, address _account) external nonReentrant onlyOwner isPaused {
-        uint256 amtWithDecimal = _getDecimal(_amount);
-        bool transferSuccess = IWATT(WATT).mint(address(this), amtWithDecimal);
+        
+        bool transferSuccess = IWATT(WATT).mint(address(this), _amount);
         if (!transferSuccess) revert();
          /**
          * if this is user's first mint, add to minters list
@@ -81,8 +81,8 @@ contract Energy_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgra
 
     // Burn WATT tokens
     function burnWATT(uint256 _amount, address _account) external nonReentrant onlyOwner isPaused {
-        uint256 amtWithDecimal = _getDecimal(_amount);
-        bool burnSuccess = IWATT(WATT).burn(address(this), amtWithDecimal);
+        
+        bool burnSuccess = IWATT(WATT).burn(address(this), _amount);
         if (!burnSuccess) revert();
 
         wattNetMintUser[_account] -= _amount;
@@ -93,8 +93,8 @@ contract Energy_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgra
 
     // Mint DRR tokens
     function mintDRR(uint256 _amount, address _account) external nonReentrant onlyOwner isPaused {
-        uint256 amtWithDecimal = _getDecimal(_amount);
-        bool transferSuccess = IDRR(DRR).mint(address(this), amtWithDecimal);
+        
+        bool transferSuccess = IDRR(DRR).mint(address(this), _amount);
         if (!transferSuccess) revert();
          /**
          * if this is user's first mint, add to minters list
@@ -110,8 +110,8 @@ contract Energy_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgra
     
     // Burn DRR tokens
     function burnDRR(uint256 _amount, address _account) external nonReentrant onlyOwner isPaused {
-        uint256 amtWithDecimal = _getDecimal(_amount);
-        bool burnSuccess = IDRR(DRR).burn(address(this), amtWithDecimal);
+        
+        bool burnSuccess = IDRR(DRR).burn(address(this), _amount);
         if (!burnSuccess) revert();
 
         drrNetMintUser[_account] -= _amount;
@@ -139,11 +139,5 @@ contract Energy_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgra
     }
 
 
-    // Utility functions
-    function _getDecimal(uint256 amount) internal virtual returns (uint256) {
-        uint256 decimalAmount;
-        decimalAmount = amount * 1e18;
-        return decimalAmount;
-    }
-
+   
 }

@@ -112,7 +112,7 @@ describe("Testing TRGY Token, TRGY Vault and Treasury", function () {
       
       const vault = await upgrades.deployProxy(
         Vault,
-        [TRGY.address, FFTM.address, mintCap, burnCap, treasury.address],
+        [TRGY.address, FFTM.address, ethers.utils.parseUnits(String(mintCap)), ethers.utils.parseUnits(String(burnCap)), treasury.address],
         {
           initializer: "vault_init",
         }
@@ -132,7 +132,7 @@ describe("Testing TRGY Token, TRGY Vault and Treasury", function () {
 
 
   it("Should deposit FFTM token ", async () => {
-      await _vault.mint(10);
+      await _vault.mint(ethers.utils.parseUnits(String(10), "ether"),);
       let ftm_totalsupply = await FFTM.totalSupply();
       let ftmBalance = await FFTM.balanceOf(_owner.address)
       expect(ftm_totalsupply).to.greaterThan(ftmBalance);
@@ -145,7 +145,7 @@ describe("Testing TRGY Token, TRGY Vault and Treasury", function () {
   })
 
   it("Should withdraw FFTM token", async () => {
-    await _vault.withdraw(2, "FTM")
+    await _vault.withdraw(ethers.utils.parseUnits(String(2), "ether"), "FTM")
     let ftmBalance = await FFTM.balanceOf(_owner.address)
     expect(999999992000000000000000001n).to.equal(ftmBalance);
   })
@@ -158,7 +158,7 @@ describe("Testing TRGY Token, TRGY Vault and Treasury", function () {
 
   it("Should not deposit FTM token", async () => {
     try {
-      await _vault.mint(10);
+      await _vault.mint(ethers.utils.parseUnits(String(10), "ether"),);
     } catch (error) {
       expect(error.message).to.equal("VM Exception while processing transaction: reverted with reason string 'All activities have been haulted'");
     }
@@ -171,7 +171,7 @@ describe("Testing TRGY Token, TRGY Vault and Treasury", function () {
   })
   it("Should not withdraw FFTM token", async () => {
     try {
-      await _vault.withdraw(2, "FTM")
+      await _vault.withdraw(ethers.utils.parseUnits(String(2), "ether"), "FTM")
     } catch (error) {
       expect(error.message).to.equal("VM Exception while processing transaction: reverted with reason string 'All activities have been haulted'");
     }
@@ -184,7 +184,7 @@ describe("Testing TRGY Token, TRGY Vault and Treasury", function () {
 })
 
   it("Should deposit FTM Token", async () => {
-    await _vault.mint(10);
+    await _vault.mint(ethers.utils.parseUnits(String(10), "ether"),);
     let ftm_totalsupply = await FFTM.totalSupply();
     let ftmBalance = await FFTM.balanceOf(_owner.address)
     expect(ftm_totalsupply).to.greaterThan(ftmBalance);
@@ -196,7 +196,7 @@ describe("Testing TRGY Token, TRGY Vault and Treasury", function () {
   })
 
   it("Should withdraw FFTM token", async () => {
-    await _vault.withdraw(2, "FTM")
+    await _vault.withdraw(ethers.utils.parseUnits(String(2), "ether"), "FTM")
     let ftmBalance = await FFTM.balanceOf(_owner.address)
     expect(999999984000000000000000001n).to.equal(ftmBalance);
   })

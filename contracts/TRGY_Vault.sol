@@ -75,8 +75,8 @@ contract TRGY_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgrade
         ) external initializer {
         TRGY = _TRGY;
         FTM = _FTM;
-        mintCap = _getDecimal(_mintCap);
-        burnCap = _getDecimal(_burnCap);
+        mintCap = _mintCap;
+        burnCap = _burnCap;
         treasury = _treasury;
         paused = false;
         __Ownable_init();
@@ -91,11 +91,11 @@ contract TRGY_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgrade
     // main functions
     function mint(uint256 _depositAmount) external nonReentrant isPaused {
         blockBlacklistedAddresses();
-        uint256 _depositAmountWithDecimal = _getDecimal(_depositAmount);
+      
 
         require(
             IERC20(FTM).balanceOf(msg.sender) >=
-                _depositAmountWithDecimal,
+                _depositAmount,
             "Insufficient balance"
         );
 
@@ -104,16 +104,16 @@ contract TRGY_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgrade
         bool transferSuccess = IERC20(FTM).transferFrom(
             msg.sender,
             treasury,
-            _depositAmountWithDecimal
+            _depositAmount
         );
 
         if (!transferSuccess) revert();
 
         ITreasury(treasury).increaseBalance(_depositAmount);
 
-        userFTMBalance[msg.sender] += _depositAmountWithDecimal;
+        userFTMBalance[msg.sender] += _depositAmount;
 
-        totalFTM += _depositAmountWithDecimal;
+        totalFTM += _depositAmount;
         /**
          * if this is user's first mint, add to minters list
          */
@@ -121,7 +121,7 @@ contract TRGY_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgrade
             mintersAddresses.push(msg.sender);
         }
         // uint256 FTMEUR =  WadRayMath.wadDiv(IPriceOracle(PriceOracle).getFTMEUR(), MULTIPLIER);
-        uint256 _mintAmount =_depositAmountWithDecimal;
+        uint256 _mintAmount =_depositAmount;
 
         ITRGY(TRGY).mint(msg.sender, _mintAmount);
 
@@ -157,11 +157,11 @@ contract TRGY_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgrade
     }
 
     function setMintCap(uint256 _value) external nonReentrant onlyOwner {
-         mintCap = _getDecimal(_value);
+         mintCap = _value;
     }
 
     function setBurnCap(uint256 _value) external nonReentrant onlyOwner {
-         burnCap = _getDecimal(_value);
+         burnCap = _value;
     }
 
      /**
@@ -221,11 +221,6 @@ contract TRGY_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgrade
     }
     
 
-     // Utility functions
-    function _getDecimal(uint256 amount) internal virtual returns (uint256) {
-        uint256 decimalAmount;
-        decimalAmount = amount * 1e18;
-        return decimalAmount;
-    }
+   
 
 }
