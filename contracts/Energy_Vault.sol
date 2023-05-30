@@ -26,6 +26,7 @@ contract Energy_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgra
     uint256 totalWATTBurnt;
     uint256 totalDRRBurnt;
     address[] public mintersAddresses;
+    mapping(address => address) userMeter;
 
 
 
@@ -62,8 +63,18 @@ contract Energy_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgra
         _;
     }
 
+    modifier isAuthorized(address _acc){
+        require(userMeter[_acc] == msg.sender, "You are not authorized !!");
+        _;
+    }
+
+    // setup user meter
+    function setMeter(address _user, address _meter) external onlyOwner nonReentrant isPaused {
+        userMeter[_user] = _meter;
+    } 
+
     // Mint WATT tokens
-    function mintWATT(uint256 _amount, address _account) external nonReentrant onlyOwner isPaused {
+    function mintWATT(uint256 _amount, address _account) external nonReentrant isAuthorized(_account) isPaused {
         
         bool transferSuccess = IWATT(WATT).mint(address(this), _amount);
         if (!transferSuccess) revert();
@@ -80,7 +91,7 @@ contract Energy_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgra
     }
 
     // Burn WATT tokens
-    function burnWATT(uint256 _amount, address _account) external nonReentrant onlyOwner isPaused {
+    function burnWATT(uint256 _amount, address _account) external nonReentrant isAuthorized(_account) isPaused {
         
         bool burnSuccess = IWATT(WATT).burn(address(this), _amount);
         if (!burnSuccess) revert();
@@ -92,7 +103,7 @@ contract Energy_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgra
     }
 
     // Mint DRR tokens
-    function mintDRR(uint256 _amount, address _account) external nonReentrant onlyOwner isPaused {
+    function mintDRR(uint256 _amount, address _account) external nonReentrant isAuthorized(_account) isPaused {
         
         bool transferSuccess = IDRR(DRR).mint(address(this), _amount);
         if (!transferSuccess) revert();
@@ -109,7 +120,7 @@ contract Energy_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgra
     }
     
     // Burn DRR tokens
-    function burnDRR(uint256 _amount, address _account) external nonReentrant onlyOwner isPaused {
+    function burnDRR(uint256 _amount, address _account) external nonReentrant isAuthorized(_account) isPaused {
         
         bool burnSuccess = IDRR(DRR).burn(address(this), _amount);
         if (!burnSuccess) revert();
