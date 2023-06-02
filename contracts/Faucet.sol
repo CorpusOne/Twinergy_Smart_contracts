@@ -15,7 +15,7 @@ contract Faucet is Ownable {
     
 
     function getAsset(string memory currency, address receiver) external returns(bool) {
-        bool success = FFTMInterface(Tokens[currency]).mint(receiver, 1000000000 ether);
+        bool success = FFTMInterface(Tokens[currency]).mint(receiver, 1000 ether);
         return success;
     }
 }

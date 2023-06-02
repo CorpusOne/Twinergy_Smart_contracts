@@ -136,8 +136,18 @@ contract TRGY_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgrade
     }
 
     function withdraw(uint256 _amount, string memory _currency) external nonReentrant isPaused {
-        ITreasury(treasury).repay(msg.sender, _amount, _currency);
-        emit Withdraw(msg.sender, FTM, _amount);
+         require(
+            IERC20(TRGY).balanceOf(msg.sender) >=
+                _amount,
+            "Insufficient balance"
+        );
+        
+        // Burn TRGY token
+        bool burnSuccess = ITRGY(TRGY).burn(msg.sender, _amount);
+        if(burnSuccess){
+            ITreasury(treasury).repay(msg.sender, _amount, _currency);
+            emit Withdraw(msg.sender, FTM, _amount);
+        }
     }
 
     // Control functuons

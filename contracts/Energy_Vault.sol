@@ -19,14 +19,13 @@ contract Energy_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgra
     address PriceOracle;
     bool public paused;
 
-    mapping(address => uint256) public wattNetMintUser;
+    mapping(address => uint256) public wattUserBalance;
     uint256 public wattNetMintGlobal;
-    mapping(address => uint256) public drrNetMintUser;
+    mapping(address => uint256) public drrUserBalance;
     uint256 public drrNetMintGlobal;
     uint256 totalWATTBurnt;
     uint256 totalDRRBurnt;
     address[] public mintersAddresses;
-    mapping(address => address) userMeter;
 
 
 
@@ -63,72 +62,76 @@ contract Energy_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgra
         _;
     }
 
-    modifier isAuthorized(address _acc){
-        require(userMeter[_acc] == msg.sender, "You are not authorized !!");
-        _;
-    }
-
-    // setup user meter
-    function setMeter(address _user, address _meter) external onlyOwner nonReentrant isPaused {
-        userMeter[_user] = _meter;
-    } 
-
     // Mint WATT tokens
-    function mintWATT(uint256 _amount, address _account) external nonReentrant isAuthorized(_account) isPaused {
+    function mintWATT(uint256 _amount, address _account) external nonReentrant onlyOwner isPaused {
         
         bool transferSuccess = IWATT(WATT).mint(address(this), _amount);
         if (!transferSuccess) revert();
          /**
          * if this is user's first mint, add to minters list
          */
-        if (wattNetMintUser[_account] == 0) {
+        if (wattUserBalance[_account] == 0) {
             mintersAddresses.push(_account);
         }
-        wattNetMintUser[_account] += _amount;
+        wattUserBalance[_account] += _amount;
 
         wattNetMintGlobal += _amount;
         emit Mint(_account, WATT, _amount);
     }
 
     // Burn WATT tokens
-    function burnWATT(uint256 _amount, address _account) external nonReentrant isAuthorized(_account) isPaused {
+    function burnWATT(uint256 _amount, address _account) external nonReentrant onlyOwner isPaused {
         
         bool burnSuccess = IWATT(WATT).burn(address(this), _amount);
         if (!burnSuccess) revert();
 
-        wattNetMintUser[_account] -= _amount;
+        wattUserBalance[_account] -= _amount;
 
         wattNetMintGlobal -= _amount;
         emit Burn(_account, WATT, _amount);
     }
 
     // Mint DRR tokens
-    function mintDRR(uint256 _amount, address _account) external nonReentrant isAuthorized(_account) isPaused {
+    function mintDRR(uint256 _amount, address _account) external nonReentrant onlyOwner isPaused {
         
         bool transferSuccess = IDRR(DRR).mint(address(this), _amount);
         if (!transferSuccess) revert();
          /**
          * if this is user's first mint, add to minters list
          */
-        if (drrNetMintUser[_account] == 0) {
+        if (drrUserBalance[_account] == 0) {
             mintersAddresses.push(_account);
         }
-        drrNetMintUser[_account] += _amount;
+        drrUserBalance[_account] += _amount;
 
         drrNetMintGlobal += _amount;
         emit Mint(_account, DRR, _amount);
     }
     
     // Burn DRR tokens
-    function burnDRR(uint256 _amount, address _account) external nonReentrant isAuthorized(_account) isPaused {
+    function burnDRR(uint256 _amount, address _account) external nonReentrant onlyOwner isPaused {
         
         bool burnSuccess = IDRR(DRR).burn(address(this), _amount);
         if (!burnSuccess) revert();
 
-        drrNetMintUser[_account] -= _amount;
+        drrUserBalance[_account] -= _amount;
 
         drrNetMintGlobal -= _amount;
         emit Burn(_account, DRR, _amount);
+    }
+
+    // Send WATT
+    function sendWATT(uint256 _amount, address _account) external nonReentrant onlyOwner isPaused {
+        require(wattUserBalance[msg.sender] >= _amount, "Insufficient Balance");
+        wattUserBalance[_account] += _amount;
+        wattUserBalance[msg.sender] -= _amount;
+    }
+
+     // Send DRR
+    function sendDRR(uint256 _amount, address _account) external nonReentrant onlyOwner isPaused {
+        require(drrUserBalance[msg.sender] >= _amount, "Insufficient Balance");
+        drrUserBalance[_account] += _amount;
+        drrUserBalance[msg.sender] -= _amount;
     }
 
 

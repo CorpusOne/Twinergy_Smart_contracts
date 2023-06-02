@@ -61,7 +61,7 @@ async function main() {
 
   const mintCap = 2000;
   const burnCap = 2000;
-  const FTM = "0x5dF61835a1FdA0657BCFc386ad3c2053f512Ea91"
+  const FTM = "0xDd049be3A71a94B14e9Ee03534C33E6B0f8CF96a"
   const treasury = await deployTreasury(FTM)
 
   // deploy tokens and oracle contracts
