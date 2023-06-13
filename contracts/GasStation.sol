@@ -5,11 +5,12 @@ import "@openzeppelin/contracts-upgradeable/security/ReentrancyGuardUpgradeable.
 import "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
 import "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
 
+import "./interfaces/IGasStation.sol";
 
-
-contract GasStation is Initializable, ReentrancyGuardUpgradeable, OwnableUpgradeable{
+contract GasStation is Initializable, IGasStation, ReentrancyGuardUpgradeable, OwnableUpgradeable{
     
     mapping (address => address[]) meters;
+    mapping (address => address) users;
     address FTM;
 
     function station_init(address _FTM) external initializer {
@@ -18,11 +19,16 @@ contract GasStation is Initializable, ReentrancyGuardUpgradeable, OwnableUpgrade
     }
 
     function addMeter(address _meter) external onlyOwner nonReentrant {
+        users[_meter] = msg.sender;
         meters[msg.sender].push(_meter);
     } 
 
     function getMeters() external nonReentrant returns(address[] memory){
          return meters[msg.sender];
+    }
+
+    function getUserAddress(address _meter) external view returns(address){
+        return users[_meter];
     }
 
     function fundMeters(uint256 _amount, address[] memory _meters) external nonReentrant {
