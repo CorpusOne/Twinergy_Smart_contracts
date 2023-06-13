@@ -1,7 +1,7 @@
 const { ethers, upgrades } = require("hardhat");
 
 // Current Address of the Price Oracle 
-const currentOracleAddress = "0x40e1daE502f52d54909479c06e54a363BeaD976c";
+const currentOracleAddress = "0x270507721fe82D685F58529CB5EB93a0a8f0183d";
 
 async function main() {
   const upgradedMeterReadings = await ethers.getContractFactory("MeterReadings");

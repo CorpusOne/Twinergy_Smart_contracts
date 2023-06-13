@@ -40,6 +40,7 @@ contract TRGY_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgrade
 
     uint256 public totalFTM;
     address[] public mintersAddresses;
+    uint256 public trgyTradingVolume;
 
 
 
@@ -128,6 +129,7 @@ contract TRGY_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgrade
         netMintUser[msg.sender] += _mintAmount;
 
         netMintGlobal += _mintAmount;
+        trgyTradingVolume += _mintAmount;
 
         emit Mint(msg.sender, TRGY, _mintAmount);
 
@@ -148,6 +150,7 @@ contract TRGY_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgrade
             ITreasury(treasury).repay(msg.sender, _amount, _currency);
             emit Withdraw(msg.sender, FTM, _amount);
         }
+        trgyTradingVolume -= _amount;
     }
 
     // Control functuons

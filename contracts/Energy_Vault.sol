@@ -26,6 +26,8 @@ contract Energy_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgra
     uint256 totalWATTBurnt;
     uint256 totalDRRBurnt;
     address[] public mintersAddresses;
+    uint256 public wattTradingVolume;
+    uint256 public drrTradingVolume;
 
 
 
@@ -74,7 +76,7 @@ contract Energy_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgra
             mintersAddresses.push(_account);
         }
         wattUserBalance[_account] += _amount;
-
+        wattTradingVolume += _amount;
         wattNetMintGlobal += _amount;
         emit Mint(_account, WATT, _amount);
     }
@@ -86,7 +88,7 @@ contract Energy_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgra
         if (!burnSuccess) revert();
 
         wattUserBalance[_account] -= _amount;
-
+        wattTradingVolume -= _amount;
         wattNetMintGlobal -= _amount;
         emit Burn(_account, WATT, _amount);
     }
@@ -103,19 +105,19 @@ contract Energy_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgra
             mintersAddresses.push(_account);
         }
         drrUserBalance[_account] += _amount;
-
+        drrTradingVolume += _amount;
         drrNetMintGlobal += _amount;
+
         emit Mint(_account, DRR, _amount);
     }
     
     // Burn DRR tokens
     function burnDRR(uint256 _amount, address _account) external nonReentrant onlyOwner isPaused {
-        
         bool burnSuccess = IDRR(DRR).burn(address(this), _amount);
         if (!burnSuccess) revert();
 
         drrUserBalance[_account] -= _amount;
-
+        drrTradingVolume -= _amount;
         drrNetMintGlobal -= _amount;
         emit Burn(_account, DRR, _amount);
     }
@@ -125,6 +127,7 @@ contract Energy_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgra
         require(wattUserBalance[msg.sender] >= _amount, "Insufficient Balance");
         wattUserBalance[_account] += _amount;
         wattUserBalance[msg.sender] -= _amount;
+        wattTradingVolume += _amount;
     }
 
      // Send DRR
@@ -132,6 +135,7 @@ contract Energy_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgra
         require(drrUserBalance[msg.sender] >= _amount, "Insufficient Balance");
         drrUserBalance[_account] += _amount;
         drrUserBalance[msg.sender] -= _amount;
+        drrTradingVolume += _amount;
     }
 
 
