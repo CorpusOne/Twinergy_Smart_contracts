@@ -25,19 +25,19 @@ contract GasStation is Initializable, ReentrancyGuardUpgradeable, OwnableUpgrade
          return meters[msg.sender];
     }
 
-    function fundMeters(uint256 _amount) external nonReentrant {
+    function fundMeters(uint256 _amount, address[] memory _meters) external nonReentrant {
         require(
             IERC20(FTM).balanceOf(msg.sender) >=
                 _amount,
             "Insufficient balance"
         );
 
-        uint256 amount_per_meter = _amount/meters[msg.sender].length;
+        uint256 amount_per_meter = _amount/_meters.length;
         
-        for (uint256 i = 0; i< meters[msg.sender].length; i++ ){
+        for (uint256 i = 0; i< _meters.length; i++ ){
             IERC20(msg.sender).transferFrom(
                         msg.sender,
-                        meters[msg.sender][i],
+                        _meters[i],
                         amount_per_meter
                     );
         }
