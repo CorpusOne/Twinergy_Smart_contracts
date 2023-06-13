@@ -11,10 +11,9 @@ contract GasStation is Initializable, IGasStation, ReentrancyGuardUpgradeable, O
     
     mapping (address => address[]) meters;
     mapping (address => address) users;
-    address FTM;
+  
 
-    function station_init(address _FTM) external initializer {
-        FTM = _FTM;
+    function station_init() external initializer {
         __Ownable_init();
     }
 
@@ -31,9 +30,9 @@ contract GasStation is Initializable, IGasStation, ReentrancyGuardUpgradeable, O
         return users[_meter];
     }
 
-    function fundMeters(uint256 _amount, address[] memory _meters) external nonReentrant {
+    function fundMeters(uint256 _amount, address[] memory  _meters) payable external nonReentrant {
         require(
-            IERC20(FTM).balanceOf(msg.sender) >=
+            payable(msg.sender).balance >=
                 _amount,
             "Insufficient balance"
         );
@@ -41,20 +40,17 @@ contract GasStation is Initializable, IGasStation, ReentrancyGuardUpgradeable, O
         uint256 amount_per_meter = _amount/_meters.length;
         
         for (uint256 i = 0; i< _meters.length; i++ ){
-            IERC20(msg.sender).transferFrom(
-                        msg.sender,
-                        _meters[i],
-                        amount_per_meter
-                    );
+            payable(_meters[i]).transfer(amount_per_meter);
         }
         
     }
 
-    function fundMeter(address _meter, uint256 _amount) external nonReentrant {
-        IERC20(msg.sender).transferFrom(
-                        msg.sender,
-                        _meter,
-                        _amount
-                    );
+    function fundMeter(address _meter, uint256 _amount) payable external nonReentrant {
+        require(
+            payable(msg.sender).balance >=
+                _amount,
+            "Insufficient balance"
+        );
+        payable(_meter).transfer(_amount);
     }
 }
