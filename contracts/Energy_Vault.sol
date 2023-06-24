@@ -31,8 +31,6 @@ contract Energy_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgra
     uint256 public wattTradingVolume;
     uint256 public drrTradingVolume;
 
-
-
     /**
     * Events
      */
@@ -113,7 +111,6 @@ contract Energy_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgra
         drrUserBalance[_account] += _amount;
         drrTradingVolume += _amount;
         drrNetMintGlobal += _amount;
-
         emit Mint(_account, DRR, _amount);
     }
     
@@ -161,7 +158,4 @@ contract Energy_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgra
         require(_oracle != address(0), "address cannot be a zero address");
         PriceOracle = _oracle;
     }
-
-
-   
 }

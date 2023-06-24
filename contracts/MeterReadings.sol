@@ -6,25 +6,28 @@ import "@openzeppelin/contracts-upgradeable/security/ReentrancyGuardUpgradeable.
 import "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
 import "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
 
-import "./interfaces/IMeterReadings.sol";
 
-contract MeterReadings is IMeterReadings,  Initializable, ReentrancyGuardUpgradeable, OwnableUpgradeable{
+
+contract MeterReadings is Initializable, ReentrancyGuardUpgradeable, OwnableUpgradeable{
     bool public paused;
 
     struct Reading {
         string timestamp;
         string reading;
     }
-    mapping(address => Reading[]) readings;
+    mapping(address => Reading[]) public readings;
+    mapping(address => uint) public counts;
 
     function init() external initializer {
         paused = false;
         __Ownable_init();
     }
 
-    function registerReading(string memory _timestamp, string memory _reading) external {
-        Reading memory reading = Reading(_timestamp, _reading);
-        readings[msg.sender].push(reading);
+    function registerReading(string[] memory _timestamp, string[] memory _reading) external {
+        for(uint256 i = 0; i < _timestamp.length; i++){
+            readings[msg.sender].push(Reading(_timestamp[i], _reading[i]));
+            counts[msg.sender] += 1;
+        }
     }
 
 

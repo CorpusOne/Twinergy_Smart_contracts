@@ -1,7 +1,7 @@
 const { ethers, upgrades } = require("hardhat");
 
 // Current Address of the Vault 
-const currentVaultAddress = "0x3523df931907E94c7d27EA69bc660a5CbB743eB2";
+const currentVaultAddress = "0x1149c5E52FA9606bBdD4CbFe2a3B8e56bC37eABE";
 
 async function main() {
   const upgradedVault = await ethers.getContractFactory("Energy_Vault");

@@ -17,12 +17,12 @@ contract GasStation is Initializable, IGasStation, ReentrancyGuardUpgradeable, O
         __Ownable_init();
     }
 
-    function addMeter(address _meter) external onlyOwner nonReentrant {
+    function addMeter(address _meter) external nonReentrant {
         users[_meter] = msg.sender;
         meters[msg.sender].push(_meter);
     } 
 
-    function getMeters() external nonReentrant returns(address[] memory){
+    function getMeters() external view returns(address[] memory){
          return meters[msg.sender];
     }
 
@@ -30,27 +30,19 @@ contract GasStation is Initializable, IGasStation, ReentrancyGuardUpgradeable, O
         return users[_meter];
     }
 
-    function fundMeters(uint256 _amount, address[] memory  _meters) payable external nonReentrant {
+    function fundMeters(address[] memory  _meters) payable external nonReentrant {
         require(
             payable(msg.sender).balance >=
-                _amount,
+                msg.value,
             "Insufficient balance"
         );
 
-        uint256 amount_per_meter = _amount/_meters.length;
+        uint256 amount_per_meter = msg.value/_meters.length;
         
         for (uint256 i = 0; i< _meters.length; i++ ){
-            payable(_meters[i]).transfer(amount_per_meter);
+            (bool success,) = _meters[i].call{value: amount_per_meter}("");
+            require(success, "Ether transaction failed");
         }
         
-    }
-
-    function fundMeter(address _meter, uint256 _amount) payable external nonReentrant {
-        require(
-            payable(msg.sender).balance >=
-                _amount,
-            "Insufficient balance"
-        );
-        payable(_meter).transfer(_amount);
     }
 }
