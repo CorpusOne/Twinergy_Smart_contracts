@@ -1,19 +1,20 @@
 // SPDX-License-Identifier: MIT
-
 pragma solidity ^0.8.9;
 
 import "@openzeppelin/contracts-upgradeable/security/ReentrancyGuardUpgradeable.sol";
 import "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
 import "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
 
-
-
-contract MeterReadings is Initializable, ReentrancyGuardUpgradeable, OwnableUpgradeable{
+contract MeterReadings is
+    Initializable,
+    ReentrancyGuardUpgradeable,
+    OwnableUpgradeable
+{
     bool public paused;
 
     struct Reading {
-        string timestamp;
-        string reading;
+        bytes32 timestamp;
+        bytes32 reading;
     }
     mapping(address => Reading[]) public readings;
     mapping(address => uint) public counts;
@@ -23,13 +24,14 @@ contract MeterReadings is Initializable, ReentrancyGuardUpgradeable, OwnableUpgr
         __Ownable_init();
     }
 
-    function registerReading(string[] memory _timestamp, string[] memory _reading) external {
-        for(uint256 i = 0; i < _timestamp.length; i++){
-            readings[msg.sender].push(Reading(_timestamp[i], _reading[i]));
-            counts[msg.sender] += 1;
-        }
+    function registerReading(bytes32 _timestamp, bytes32 _reading) external {
+        readings[msg.sender].push(Reading(_timestamp, _reading));
+        counts[msg.sender] += 1;
+        // for (uint256 i = 0; i < _timestamp.length; i++) {
+        //     readings[msg.sender].push(Reading(_timestamp[i], _reading[i]));
+        //     counts[msg.sender] += 1;
+        // }
     }
-
 
     function pause() external nonReentrant onlyOwner {
         paused = true;

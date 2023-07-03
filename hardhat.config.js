@@ -6,6 +6,12 @@ require("@nomiclabs/hardhat-etherscan");
 /** @type import('hardhat/config').HardhatUserConfig */
 module.exports = {
   solidity: "0.8.9",
+  settings: {
+    optimizer: {
+      enabled: true,
+      runs: 1000,
+    },
+  },
   networks: {
     ganache: {
       url: `http://127.0.0.1:8545`,
@@ -24,7 +30,6 @@ module.exports = {
       accounts: [
         `1eadf36d70eee5d90e9eeb30f2f25f9111e1626b3ebebbe63efee94c05db83a9`,
       ],
-    }
-    
+    },
   },
 };
