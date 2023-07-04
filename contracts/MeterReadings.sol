@@ -13,8 +13,8 @@ contract MeterReadings is
     bool public paused;
 
     struct Reading {
-        bytes32 timestamp;
-        bytes32 reading;
+        string timestamp;
+        string reading;
     }
     mapping(address => Reading[]) public readings;
     mapping(address => uint) public counts;
@@ -24,7 +24,10 @@ contract MeterReadings is
         __Ownable_init();
     }
 
-    function registerReading(bytes32 _timestamp, bytes32 _reading) external {
+    function registerReading(
+        string memory _timestamp,
+        string memory _reading
+    ) external {
         readings[msg.sender].push(Reading(_timestamp, _reading));
         counts[msg.sender] += 1;
         // for (uint256 i = 0; i < _timestamp.length; i++) {
