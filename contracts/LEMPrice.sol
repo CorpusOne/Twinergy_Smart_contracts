@@ -32,16 +32,24 @@ contract LEMPrice is
     }
 
     function registerPrices(
-        string calldata _hourindex,
-        string calldata _hagedorn,
-        string calldata _bristol,
-        string calldata _benetutti,
-        string calldata _timestamp
+        string[] calldata _hourindex,
+        string[] calldata _hagedorn,
+        string[] calldata _bristol,
+        string[] calldata _benetutti,
+        string[] calldata _timestamp
     ) external {
-        prices[_timestamp].push(
-            Price(_hourindex, _bristol, _hagedorn, _benetutti, _timestamp)
-        );
-        count += 1;
+        for (uint i = 0; i < _hourindex.length; i++) {
+            prices[_timestamp[i]].push(
+                Price(
+                    _hourindex[i],
+                    _bristol[i],
+                    _hagedorn[i],
+                    _benetutti[i],
+                    _timestamp[i]
+                )
+            );
+            count += 1;
+        }
     }
 
     function pause() external nonReentrant onlyOwner {
