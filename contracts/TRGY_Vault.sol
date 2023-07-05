@@ -11,10 +11,11 @@ import "./oracles/interfaces/IPriceOracle.sol";
 import "./interfaces/ITreasury.sol";
 import "./libraries/WadRayMath.sol";
 
-
-
-
-contract TRGY_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgradeable {
+contract TRGY_Vault is
+    Initializable,
+    ReentrancyGuardUpgradeable,
+    OwnableUpgradeable
+{
     address TRGY;
     address FTM;
 
@@ -31,7 +32,6 @@ contract TRGY_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgrade
     mapping(address => uint256) lockedTokens;
     bool public paused;
 
-    
     mapping(address => uint256) public netMintUser;
     uint256 public netMintGlobal;
     uint256 totalBurnt;
@@ -42,13 +42,10 @@ contract TRGY_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgrade
     address[] public mintersAddresses;
     uint256 public trgyTradingVolume;
 
-
-
-
     /**
-    * Events
+     * Events
      */
-     event Mint(
+    event Mint(
         address indexed _account,
         address indexed _Token,
         uint256 _amount
@@ -58,7 +55,7 @@ contract TRGY_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgrade
         address indexed _token,
         uint256 _depositAmount
     );
-    event Withdraw (
+    event Withdraw(
         address indexed _account,
         address indexed _token,
         uint256 _amount
@@ -66,14 +63,13 @@ contract TRGY_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgrade
     event AddAddressToBlacklist(address _address);
     event RemoveAddressFromBlacklist(address _address);
 
-
     function vault_init(
         address _TRGY,
         address _FTM,
         uint256 _mintCap,
         uint256 _burnCap,
         address _treasury
-        ) external initializer {
+    ) external initializer {
         TRGY = _TRGY;
         FTM = _FTM;
         mintCap = _mintCap;
@@ -84,7 +80,7 @@ contract TRGY_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgrade
     }
 
     // Modifiers
-    modifier isPaused {
+    modifier isPaused() {
         require(!paused, "All activities have been haulted");
         _;
     }
@@ -92,15 +88,12 @@ contract TRGY_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgrade
     // main functions
     function mint(uint256 _depositAmount) external nonReentrant isPaused {
         blockBlacklistedAddresses();
-      
 
         require(
-            IERC20(FTM).balanceOf(msg.sender) >=
-                _depositAmount,
+            IERC20(FTM).balanceOf(msg.sender) >= _depositAmount,
             "Insufficient balance"
         );
 
-        
         // transfer FTM tokens from user wallet to vault contract
         bool transferSuccess = IERC20(FTM).transferFrom(
             msg.sender,
@@ -122,7 +115,7 @@ contract TRGY_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgrade
             mintersAddresses.push(msg.sender);
         }
         // uint256 FTMEUR =  WadRayMath.wadDiv(IPriceOracle(PriceOracle).getFTMEUR(), MULTIPLIER);
-        uint256 _mintAmount =_depositAmount;
+        uint256 _mintAmount = _depositAmount;
 
         ITRGY(TRGY).mint(msg.sender, _mintAmount);
 
@@ -134,19 +127,20 @@ contract TRGY_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgrade
         emit Mint(msg.sender, TRGY, _mintAmount);
 
         emit Deposit(msg.sender, FTM, _depositAmount);
-
     }
 
-    function withdraw(uint256 _amount, string memory _currency) external nonReentrant isPaused {
-         require(
-            IERC20(TRGY).balanceOf(msg.sender) >=
-                _amount,
+    function withdraw(
+        uint256 _amount,
+        string memory _currency
+    ) external nonReentrant isPaused {
+        require(
+            IERC20(TRGY).balanceOf(msg.sender) >= _amount,
             "Insufficient balance"
         );
-        
+
         // Burn TRGY token
         bool burnSuccess = ITRGY(TRGY).burn(msg.sender, _amount);
-        if(burnSuccess){
+        if (burnSuccess) {
             ITreasury(treasury).repay(msg.sender, _amount, _currency);
             emit Withdraw(msg.sender, FTM, _amount);
         }
@@ -154,76 +148,79 @@ contract TRGY_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgrade
     }
 
     // Control functuons
-    function pauseVault() external nonReentrant onlyOwner returns(bool){
-       paused = true;
-       return true;
+    function pauseVault() external nonReentrant {
+        paused = true;
     }
 
-    function unPauseVault() external nonReentrant onlyOwner returns(bool){
-       paused = false;
-       return false;
+    function unPauseVault() external nonReentrant {
+        paused = false;
     }
 
-    function addPriceOracle(address _address) external nonReentrant onlyOwner{
-       require(_address != address(0), "address cannot be a zero address");
-       PriceOracle = _address;
+    function addPriceOracle(address _address) external nonReentrant onlyOwner {
+        require(_address != address(0), "address cannot be a zero address");
+        PriceOracle = _address;
     }
 
     function setMintCap(uint256 _value) external nonReentrant onlyOwner {
-         mintCap = _value;
+        mintCap = _value;
     }
 
     function setBurnCap(uint256 _value) external nonReentrant onlyOwner {
-         burnCap = _value;
+        burnCap = _value;
     }
 
-     /**
-    * Add from blacklist
+    /**
+     * Add from blacklist
      */
-    function blacklistAddress(address _add) external nonReentrant onlyOwner returns(bool) {
+    function blacklistAddress(
+        address _add
+    ) external nonReentrant onlyOwner returns (bool) {
         _blacklistedAddresses.push(_add);
         emit AddAddressToBlacklist(_add);
         return true;
     }
 
-     /**
-    * Remove from blacklist
+    /**
+     * Remove from blacklist
      */
     function removeAddressFromBlacklist(address _address) external onlyOwner {
-    
         bool isAddressBlacklisted = checkForBlacklistedAddress(_address);
-        
-        require(isAddressBlacklisted == true, "address is not a blacklisted address");
+
+        require(
+            isAddressBlacklisted == true,
+            "address is not a blacklisted address"
+        );
 
         uint256 index;
 
-        for(uint256 i = 0; i < _blacklistedAddresses.length; i++){
-            if(_blacklistedAddresses[i] == _address){
+        for (uint256 i = 0; i < _blacklistedAddresses.length; i++) {
+            if (_blacklistedAddresses[i] == _address) {
                 index = i;
             }
         }
 
-        _blacklistedAddresses[index] = _blacklistedAddresses[_blacklistedAddresses.length - 1];
+        _blacklistedAddresses[index] = _blacklistedAddresses[
+            _blacklistedAddresses.length - 1
+        ];
 
         _blacklistedAddresses.pop();
 
         emit RemoveAddressFromBlacklist(_address);
     }
 
-       /**
-    * Check for blacklisted address
+    /**
+     * Check for blacklisted address
      */
-    function checkForBlacklistedAddress(address _address) public view returns(bool) {
-         for(uint256 i = 0; i < _blacklistedAddresses.length; i++){
-
-            if(_blacklistedAddresses[i] == _address){
-
+    function checkForBlacklistedAddress(
+        address _address
+    ) public view returns (bool) {
+        for (uint256 i = 0; i < _blacklistedAddresses.length; i++) {
+            if (_blacklistedAddresses[i] == _address) {
                 return true;
             }
         }
         return false;
     }
-
 
     function blockBlacklistedAddresses() internal view {
         for (uint i = 0; i < _blacklistedAddresses.length; i++) {
@@ -232,8 +229,4 @@ contract TRGY_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgrade
             }
         }
     }
-    
-
-   
-
 }
