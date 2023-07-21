@@ -14,7 +14,8 @@ contract MeterReadings is
 
     struct Reading {
         string timestamp;
-        string reading;
+        string inputReading;
+        string outputReading;
     }
     mapping(address => Reading[]) public readings;
     mapping(address => uint) public counts;
@@ -26,9 +27,12 @@ contract MeterReadings is
 
     function registerReading(
         string memory _timestamp,
-        string memory _reading
+        string memory _inputReading,
+        string memory _outputReading
     ) external {
-        readings[msg.sender].push(Reading(_timestamp, _reading));
+        readings[msg.sender].push(
+            Reading(_timestamp, _inputReading, _outputReading)
+        );
         counts[msg.sender] += 1;
         // for (uint256 i = 0; i < _timestamp.length; i++) {
         //     readings[msg.sender].push(Reading(_timestamp[i], _reading[i]));
