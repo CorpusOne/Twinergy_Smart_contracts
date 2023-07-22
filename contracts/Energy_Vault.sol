@@ -12,8 +12,11 @@ import "./tokens/interfaces/IWATT.sol";
 import "./tokens/interfaces/IDRR.sol";
 import "./interfaces/IGasStation.sol";
 
-
-contract Energy_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgradeable {
+contract Energy_Vault is
+    Initializable,
+    ReentrancyGuardUpgradeable,
+    OwnableUpgradeable
+{
     address WATT;
     address DRR;
 
@@ -32,9 +35,9 @@ contract Energy_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgra
     uint256 public drrTradingVolume;
 
     /**
-    * Events
+     * Events
      */
-     event Mint(
+    event Mint(
         address indexed _account,
         address indexed _Token,
         uint256 _amount
@@ -46,13 +49,12 @@ contract Energy_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgra
         uint256 _amount
     );
 
-
     // Initialize
     function vault_init(
         address _WATT,
         address _DRR,
         address _gasStation
-        ) external initializer {
+    ) external initializer {
         WATT = _WATT;
         DRR = _DRR;
         gasStation = _gasStation;
@@ -60,18 +62,17 @@ contract Energy_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgra
         __Ownable_init();
     }
 
-      // Modifiers
-    modifier isPaused {
+    // Modifiers
+    modifier isPaused() {
         require(!paused, "All activities have been haulted");
         _;
     }
 
     // Mint WATT tokens
-    function mintWATT(uint256 _amount) external nonReentrant onlyOwner isPaused {
-        
+    function mintWATT(uint256 _amount) external nonReentrant isPaused {
         bool transferSuccess = IWATT(WATT).mint(address(this), _amount);
         if (!transferSuccess) revert();
-         /**
+        /**
          * if this is user's first mint, add to minters list
          */
         address _account = IGasStation(gasStation).getUserAddress(msg.sender);
@@ -85,8 +86,7 @@ contract Energy_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgra
     }
 
     // Burn WATT tokens
-    function burnWATT(uint256 _amount) external nonReentrant onlyOwner isPaused {
-        
+    function burnWATT(uint256 _amount) external nonReentrant isPaused {
         bool burnSuccess = IWATT(WATT).burn(address(this), _amount);
         if (!burnSuccess) revert();
         address _account = IGasStation(gasStation).getUserAddress(msg.sender);
@@ -97,11 +97,10 @@ contract Energy_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgra
     }
 
     // Mint DRR tokens
-    function mintDRR(uint256 _amount) external nonReentrant onlyOwner isPaused {
-        
+    function mintDRR(uint256 _amount) external nonReentrant isPaused {
         bool transferSuccess = IDRR(DRR).mint(address(this), _amount);
         if (!transferSuccess) revert();
-         /**
+        /**
          * if this is user's first mint, add to minters list
          */
         address _account = IGasStation(gasStation).getUserAddress(msg.sender);
@@ -113,12 +112,12 @@ contract Energy_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgra
         drrNetMintGlobal += _amount;
         emit Mint(_account, DRR, _amount);
     }
-    
+
     // Burn DRR tokens
-    function burnDRR(uint256 _amount) external nonReentrant onlyOwner isPaused {
+    function burnDRR(uint256 _amount) external nonReentrant isPaused {
         bool burnSuccess = IDRR(DRR).burn(address(this), _amount);
         if (!burnSuccess) revert();
-        address _account = IGasStation(gasStation).getUserAddress(msg.sender);  
+        address _account = IGasStation(gasStation).getUserAddress(msg.sender);
         drrUserBalance[_account] -= _amount;
         drrTradingVolume -= _amount;
         drrNetMintGlobal -= _amount;
@@ -126,31 +125,36 @@ contract Energy_Vault is Initializable, ReentrancyGuardUpgradeable, OwnableUpgra
     }
 
     // Send WATT
-    function sendWATT(uint256 _amount, address _account) external nonReentrant onlyOwner isPaused {
+    function sendWATT(
+        uint256 _amount,
+        address _account
+    ) external nonReentrant isPaused {
         require(wattUserBalance[msg.sender] >= _amount, "Insufficient Balance");
         wattUserBalance[_account] += _amount;
         wattUserBalance[msg.sender] -= _amount;
         wattTradingVolume += _amount;
     }
 
-     // Send DRR
-    function sendDRR(uint256 _amount, address _account) external nonReentrant onlyOwner isPaused {
+    // Send DRR
+    function sendDRR(
+        uint256 _amount,
+        address _account
+    ) external nonReentrant isPaused {
         require(drrUserBalance[msg.sender] >= _amount, "Insufficient Balance");
         drrUserBalance[_account] += _amount;
         drrUserBalance[msg.sender] -= _amount;
         drrTradingVolume += _amount;
     }
 
-
     // Control functuons
-    function pauseVault() external nonReentrant onlyOwner returns(bool){
-       paused = true;
-       return true;
+    function pauseVault() external nonReentrant onlyOwner returns (bool) {
+        paused = true;
+        return true;
     }
 
-    function unPauseVault() external nonReentrant onlyOwner returns(bool){
-       paused = false;
-       return false;
+    function unPauseVault() external nonReentrant onlyOwner returns (bool) {
+        paused = false;
+        return false;
     }
 
     // Add PriceOracle vault

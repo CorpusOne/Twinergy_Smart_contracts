@@ -7,42 +7,46 @@ import "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
 
 import "./interfaces/IGasStation.sol";
 
-contract GasStation is Initializable, IGasStation, ReentrancyGuardUpgradeable, OwnableUpgradeable{
-    
-    mapping (address => address[]) meters;
-    mapping (address => address) users;
-  
+contract GasStation is
+    Initializable,
+    IGasStation,
+    ReentrancyGuardUpgradeable,
+    OwnableUpgradeable
+{
+    mapping(address => address[]) meters;
+    mapping(address => address) users;
 
     function station_init() external initializer {
         __Ownable_init();
     }
 
-    function addMeter(address _meter) external nonReentrant {
+    function _addMeter(address _meter) internal nonReentrant {
         users[_meter] = msg.sender;
         meters[msg.sender].push(_meter);
-    } 
-
-    function getMeters() external view returns(address[] memory){
-         return meters[msg.sender];
     }
 
-    function getUserAddress(address _meter) external view returns(address){
+    function getMeters() external view returns (address[] memory) {
+        return meters[msg.sender];
+    }
+
+    function getUserAddress(address _meter) external view returns (address) {
         return users[_meter];
     }
 
-    function fundMeters(address[] memory  _meters) payable external nonReentrant {
+    function fundMeters(
+        address[] memory _meters
+    ) external payable nonReentrant {
         require(
-            payable(msg.sender).balance >=
-                msg.value,
+            payable(msg.sender).balance >= msg.value,
             "Insufficient balance"
         );
 
-        uint256 amount_per_meter = msg.value/_meters.length;
-        
-        for (uint256 i = 0; i< _meters.length; i++ ){
-            (bool success,) = _meters[i].call{value: amount_per_meter}("");
+        uint256 amount_per_meter = msg.value / _meters.length;
+
+        for (uint256 i = 0; i < _meters.length; i++) {
+            _addMeter(_meters[i]);
+            (bool success, ) = _meters[i].call{value: amount_per_meter}("");
             require(success, "Ether transaction failed");
         }
-        
     }
 }
