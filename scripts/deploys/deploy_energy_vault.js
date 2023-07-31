@@ -50,7 +50,7 @@ async function main() {
 
   const vault = await upgrades.deployProxy(
     Energy_Vault,
-    [WATT, DRR, "0xE49572E6F09671A308c87Ca3f0A4D119c4Ed1558"],
+    [WATT, DRR, "0x3f7D91cB5D745b3d7FFaB1BFf8fe352be53C217F"],
     {
       initializer: "vault_init",
     }

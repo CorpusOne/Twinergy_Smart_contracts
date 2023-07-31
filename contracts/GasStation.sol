@@ -33,9 +33,7 @@ contract GasStation is
         return users[_meter];
     }
 
-    function fundMeters(
-        address[] memory _meters
-    ) external payable nonReentrant {
+    function fundMeters(address[] memory _meters) external payable {
         require(
             payable(msg.sender).balance >= msg.value,
             "Insufficient balance"
