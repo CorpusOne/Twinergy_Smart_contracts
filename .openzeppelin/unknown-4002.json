@@ -124,6 +124,11 @@
       "address": "0x07Df53477FE920F847Ce46128AEdd4514762Aaa3",
       "txHash": "0x7f0d951d7bde30bc6a1e1fe99202e9856bab06600991139f4c8e88d3bd6499da",
       "kind": "transparent"
+    },
+    {
+      "address": "0xEfC4e9f8Bd7Cb03D998759f93266bE40D447AB8D",
+      "txHash": "0x841c26964e72bcd4b2b9453d222fb671ea31254f4dc86fb48c931b0295d8fd48",
+      "kind": "transparent"
     }
   ],
   "impls": {
