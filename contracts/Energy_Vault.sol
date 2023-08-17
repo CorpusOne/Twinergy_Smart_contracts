@@ -97,31 +97,29 @@ contract Energy_Vault is
     }
 
     // Mint DRR tokens
-    function mintDRR(uint256 _amount) external nonReentrant isPaused {
+    function mintDRR(uint256 _amount, address _address) external nonReentrant isPaused {
         bool transferSuccess = IDRR(DRR).mint(address(this), _amount);
         if (!transferSuccess) revert();
         /**
          * if this is user's first mint, add to minters list
          */
-        address _account = IGasStation(gasStation).getUserAddress(msg.sender);
-        if (drrUserBalance[_account] == 0) {
-            mintersAddresses.push(_account);
+        if (drrUserBalance[_address] == 0) {
+            mintersAddresses.push(_address);
         }
-        drrUserBalance[_account] += _amount;
+        drrUserBalance[_address] += _amount;
         drrTradingVolume += _amount;
         drrNetMintGlobal += _amount;
-        emit Mint(_account, DRR, _amount);
+        emit Mint(_address, DRR, _amount);
     }
 
     // Burn DRR tokens
-    function burnDRR(uint256 _amount) external nonReentrant isPaused {
+    function burnDRR(uint256 _amount, address _address) external nonReentrant isPaused {
         bool burnSuccess = IDRR(DRR).burn(address(this), _amount);
         if (!burnSuccess) revert();
-        address _account = IGasStation(gasStation).getUserAddress(msg.sender);
-        drrUserBalance[_account] -= _amount;
+        drrUserBalance[_address] -= _amount;
         drrTradingVolume -= _amount;
         drrNetMintGlobal -= _amount;
-        emit Burn(_account, DRR, _amount);
+        emit Burn(_address, DRR, _amount);
     }
 
     // Send WATT
