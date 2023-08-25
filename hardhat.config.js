@@ -1,11 +1,12 @@
 require("@nomicfoundation/hardhat-toolbox");
 require("@nomiclabs/hardhat-ethers");
 require("@openzeppelin/hardhat-upgrades");
-require("@nomiclabs/hardhat-etherscan");
+// require("@nomiclabs/hardhat-etherscan");
+// require("@nomicfoundation/hardhat-verify");
 
 /** @type import('hardhat/config').HardhatUserConfig */
 module.exports = {
-  solidity: "0.8.9",
+  solidity: "0.8.19",
   settings: {
     optimizer: {
       enabled: true,
@@ -32,4 +33,10 @@ module.exports = {
       ],
     },
   },
+  etherscan:{
+    apiKey:{
+      ftmTestnet: "CJPNN73BIDCYK3XS5IER5F1AZVC9SCK8C6",
+      opera:"CJPNN73BIDCYK3XS5IER5F1AZVC9SCK8C6"
+    }
+  }
 };
