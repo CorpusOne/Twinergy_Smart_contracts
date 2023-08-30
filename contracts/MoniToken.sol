@@ -1,7 +1,7 @@
 /**
  * SPDX-License-Identifier: MIT
  */
-pragma solidity ^0.8.19;
+pragma solidity ^0.8.9;
 
 import '@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol';
 import '@openzeppelin/contracts-upgradeable/token/ERC20/ERC20Upgradeable.sol';
@@ -24,6 +24,8 @@ contract MoniToken is
     _disableInitializers();
   }
 
+
+  address _vaultAddress;
   /**
    * @dev Constructor function to initialize values when the contract is created.
    * @param name A string representing the name of the token.
@@ -63,6 +65,12 @@ contract MoniToken is
     
     
   }
+
+    // Modifiers
+    modifier isVault() {
+        require(msg.sender == _vaultAddress, "Only Vault permission");
+        _;
+    }
   
 
   /**
@@ -73,4 +81,5 @@ contract MoniToken is
   function mint(address to, uint256 amount) external onlyOwner {
     _mint(to, amount);
   }
+
 }

@@ -10,8 +10,9 @@ import "./tokens/interfaces/ITRGY.sol";
 import "./oracles/interfaces/IPriceOracle.sol";
 import "./interfaces/ITreasury.sol";
 import "./libraries/WadRayMath.sol";
+import "./interfaces/ITRGYVault.sol";
 
-contract TRGY_Vault is
+contract TRGY_Vault is ITRGYVault,
     Initializable,
     ReentrancyGuardUpgradeable,
     OwnableUpgradeable
@@ -211,6 +212,9 @@ contract TRGY_Vault is
     /**
      * Check for blacklisted address
      */
+     function increaseTRGYTradingVol(uint256 amount) external nonReentrant isPaused {
+        trgyTradingVolume += amount;
+     }
     function checkForBlacklistedAddress(
         address _address
     ) public view returns (bool) {

@@ -6,7 +6,7 @@ require("@openzeppelin/hardhat-upgrades");
 
 /** @type import('hardhat/config').HardhatUserConfig */
 module.exports = {
-  solidity: "0.8.19",
+  solidity: "0.8.9",
   settings: {
     optimizer: {
       enabled: true,
@@ -27,9 +27,9 @@ module.exports = {
       ],
     },
     fantom_mainnet: {
-      url: `https://ftm.getblock.io/{api_key}/mainnet/`,
+      url: `https://rpc.ankr.com/fantom`,
       accounts: [
-        `1eadf36d70eee5d90e9eeb30f2f25f9111e1626b3ebebbe63efee94c05db83a9`,
+        `72144489af80f0657a7f7df9e1291e0f9f19f84596e88f80888ab8fa5641993f`,
       ],
     },
   },

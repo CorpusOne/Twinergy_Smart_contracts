@@ -7,11 +7,11 @@ async function main() {
     const _MONI = await upgrades.deployProxy(
       MONI,
       [
+        "MONI Token",
         "MONI",
-        "MONI",
-        10000000000,
-        "0xEd39b4aC1271e58D4fC86d481c91Bc4a57E4c2e0",
-        "0xEd39b4aC1271e58D4fC86d481c91Bc4a57E4c2e0"
+        5000000000,
+        "0x12AeAc64bd7E2D1e3b6904059D5759fd015d0a0F",
+        "0xb6B8D15ebcbe80e9cDa2AFfcBb4505c3711C4795"
       ],
       {
         initializer: "initialize",
@@ -26,6 +26,5 @@ async function main() {
 
   main()
 
-  //0x40fF95816e7024c5A4abb8557f047F72d8acEdB2
-
-//   npx hardhat verify --contract contracts/MoniToken.sol:MoniToken --network fantom_testnet  0x40fF95816e7024c5A4abb8557f047F72d8acEdB2
+//   0x003AbFE44D43d2b8e7229652A73c79E9B6d3d5cc
+//   npx hardhat verify --contract contracts/MoniToken.sol:MoniToken --network fantom_mainnet  0x003AbFE44D43d2b8e7229652A73c79E9B6d3d5cc

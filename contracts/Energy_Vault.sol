@@ -11,6 +11,8 @@ import "./oracles/interfaces/IPriceOracle.sol";
 import "./tokens/interfaces/IWATT.sol";
 import "./tokens/interfaces/IDRR.sol";
 import "./interfaces/IGasStation.sol";
+import "./interfaces/ITRGYVault.sol";
+
 
 contract Energy_Vault is
     Initializable,
@@ -19,6 +21,8 @@ contract Energy_Vault is
 {
     address WATT;
     address DRR;
+    address TRGY;
+    address TRGYVault;
 
     address PriceOracle;
     address gasStation;
@@ -33,6 +37,17 @@ contract Energy_Vault is
     address[] public mintersAddresses;
     uint256 public wattTradingVolume;
     uint256 public drrTradingVolume;
+
+    struct Listing{
+           uint256 energyAmount;
+           uint256 price;
+           address seller;
+
+    }
+    mapping(address => Listing[]) public listings;
+    mapping(address => Listing[]) public globalListings;
+    mapping(address => uint256) public wattTradingPool;
+
 
     /**
      * Events
@@ -80,7 +95,6 @@ contract Energy_Vault is
             mintersAddresses.push(_account);
         }
         wattUserBalance[_account] += _amount;
-        wattTradingVolume += _amount;
         wattNetMintGlobal += _amount;
         emit Mint(_account, WATT, _amount);
     }
@@ -91,35 +105,28 @@ contract Energy_Vault is
         if (!burnSuccess) revert();
         address _account = IGasStation(gasStation).getUserAddress(msg.sender);
         wattUserBalance[_account] -= _amount;
-        wattTradingVolume -= _amount;
         wattNetMintGlobal -= _amount;
         emit Burn(_account, WATT, _amount);
     }
 
     // Mint DRR tokens
-    function mintDRR(uint256 _amount, address _address) external nonReentrant isPaused {
-        bool transferSuccess = IDRR(DRR).mint(address(this), _amount);
+    function mintDRR(uint256 _amount) external nonReentrant isPaused {
+       bool transferSuccess = IDRR(DRR).mint(msg.sender, _amount);
         if (!transferSuccess) revert();
         /**
          * if this is user's first mint, add to minters list
          */
-        if (drrUserBalance[_address] == 0) {
-            mintersAddresses.push(_address);
-        }
-        drrUserBalance[_address] += _amount;
-        drrTradingVolume += _amount;
         drrNetMintGlobal += _amount;
-        emit Mint(_address, DRR, _amount);
+        emit Mint(msg.sender, DRR, _amount);
     }
 
-    // Burn DRR tokens
-    function burnDRR(uint256 _amount, address _address) external nonReentrant isPaused {
-        bool burnSuccess = IDRR(DRR).burn(address(this), _amount);
+ // Burn DRRtokens
+    function burnDRR(uint256 _amount) external nonReentrant isPaused {
+        bool burnSuccess = IDRR(DRR).burn(msg.sender, _amount);
         if (!burnSuccess) revert();
-        drrUserBalance[_address] -= _amount;
-        drrTradingVolume -= _amount;
+ 
         drrNetMintGlobal -= _amount;
-        emit Burn(_address, DRR, _amount);
+        emit Burn(msg.sender, DRR, _amount);
     }
 
     // Send WATT
@@ -133,18 +140,56 @@ contract Energy_Vault is
         wattTradingVolume += _amount;
     }
 
-    // Send DRR
-    function sendDRR(
-        uint256 _amount,
-        address _account
-    ) external nonReentrant isPaused {
-        require(drrUserBalance[msg.sender] >= _amount, "Insufficient Balance");
-        drrUserBalance[_account] += _amount;
-        drrUserBalance[msg.sender] -= _amount;
-        drrTradingVolume += _amount;
+    // Create Listing
+    function createListing(uint256 _energyAmount, uint256 _price) external nonReentrant isPaused {
+        listings[msg.sender].push(Listing(_energyAmount, _price, msg.sender));
+        globalListings[msg.sender].push(Listing(_energyAmount, _price, msg.sender));
+        wattUserBalance[msg.sender] -= _energyAmount;
+        wattTradingPool[msg.sender] += _energyAmount;
     }
 
+    function cancelListing(uint256 _energyAmount, uint256 index) external nonReentrant isPaused {
+        require(index < listings[msg.sender].length, "Invalid index");
+        require(index < globalListings[msg.sender].length, "Invalid index");
+        // Shift elements to the left starting from the index to be removed
+        for (uint i = index; i < listings[msg.sender].length - 1; i++) {
+            listings[msg.sender][i] = listings[msg.sender][i + 1];
+        }
+        for (uint i = index; i < globalListings[msg.sender].length - 1; i++) {
+            globalListings[msg.sender][i] = globalListings[msg.sender][i + 1];
+        }
+        // Remove the last element
+        listings[msg.sender].pop();
+        globalListings[msg.sender].pop();
+        wattUserBalance[msg.sender] += _energyAmount;
+        wattTradingPool[msg.sender] -= _energyAmount;
+    }
+
+    // Buy energy
+     function buyEnergy(address seller, uint256 index) external nonReentrant isPaused {
+        // send TRGY
+        bool buySuccess = IERC20(TRGY).transferFrom(
+            msg.sender,
+            seller,
+            globalListings[seller][index].price
+        );
+        // get WATT
+        wattUserBalance[msg.sender] += globalListings[seller][index].energyAmount;
+        wattTradingVolume += globalListings[seller][index].energyAmount;
+        wattTradingPool[msg.sender] -= globalListings[seller][index].energyAmount;
+        ITRGYVault(TRGYVault).increaseTRGYTradingVol(globalListings[seller][index].price);
+        if (!buySuccess) revert();
+     } 
+
     // Control functuons
+      function setTRGY(address _TRGY) external nonReentrant onlyOwner returns (bool) {
+        TRGY = _TRGY;
+        return true;
+     }
+     function setTRGYVault(address _TRGYVault) external nonReentrant onlyOwner returns (bool) {
+        TRGYVault = _TRGYVault;
+        return true;
+    }
     function pauseVault() external nonReentrant onlyOwner returns (bool) {
         paused = true;
         return true;
