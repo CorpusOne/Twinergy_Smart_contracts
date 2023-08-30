@@ -3596,7 +3596,7 @@
             "slot": "0",
             "type": "t_uint8",
             "contract": "Initializable",
-            "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:62",
+            "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:63",
             "retypedFrom": "bool"
           },
           {
@@ -3605,7 +3605,7 @@
             "slot": "0",
             "type": "t_bool",
             "contract": "Initializable",
-            "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:67"
+            "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:68"
           },
           {
             "label": "_status",
@@ -3621,7 +3621,7 @@
             "slot": "2",
             "type": "t_array(t_uint256)49_storage",
             "contract": "ReentrancyGuardUpgradeable",
-            "src": "@openzeppelin/contracts-upgradeable/security/ReentrancyGuardUpgradeable.sol:80"
+            "src": "@openzeppelin/contracts-upgradeable/security/ReentrancyGuardUpgradeable.sol:88"
           },
           {
             "label": "__gap",
@@ -5404,6 +5404,518 @@
           "t_mapping(t_address,t_uint256)": {
             "label": "mapping(address => uint256)",
             "numberOfBytes": "32"
+          },
+          "t_uint256": {
+            "label": "uint256",
+            "numberOfBytes": "32"
+          },
+          "t_uint8": {
+            "label": "uint8",
+            "numberOfBytes": "1"
+          }
+        }
+      }
+    },
+    "9601c7d024f413567ce2d13ee0b0d29a2325957974e3a1156eabec18db877835": {
+      "address": "0xB552F1511F49DEFE68802218C51EdE83699e51DF",
+      "txHash": "0x56208e85dcfaf181144a1b2b7853549e0f9422f8010c10e63453b955cf455c72",
+      "layout": {
+        "solcVersion": "0.8.9",
+        "storage": [
+          {
+            "label": "_initialized",
+            "offset": 0,
+            "slot": "0",
+            "type": "t_uint8",
+            "contract": "Initializable",
+            "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:63",
+            "retypedFrom": "bool"
+          },
+          {
+            "label": "_initializing",
+            "offset": 1,
+            "slot": "0",
+            "type": "t_bool",
+            "contract": "Initializable",
+            "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:68"
+          },
+          {
+            "label": "_status",
+            "offset": 0,
+            "slot": "1",
+            "type": "t_uint256",
+            "contract": "ReentrancyGuardUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/security/ReentrancyGuardUpgradeable.sol:38"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "2",
+            "type": "t_array(t_uint256)49_storage",
+            "contract": "ReentrancyGuardUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/security/ReentrancyGuardUpgradeable.sol:88"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "51",
+            "type": "t_array(t_uint256)50_storage",
+            "contract": "ContextUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/utils/ContextUpgradeable.sol:36"
+          },
+          {
+            "label": "_owner",
+            "offset": 0,
+            "slot": "101",
+            "type": "t_address",
+            "contract": "OwnableUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:22"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "102",
+            "type": "t_array(t_uint256)49_storage",
+            "contract": "OwnableUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:94"
+          },
+          {
+            "label": "TRGY",
+            "offset": 0,
+            "slot": "151",
+            "type": "t_address",
+            "contract": "TRGY_Vault",
+            "src": "contracts/TRGY_Vault.sol:20"
+          },
+          {
+            "label": "FTM",
+            "offset": 0,
+            "slot": "152",
+            "type": "t_address",
+            "contract": "TRGY_Vault",
+            "src": "contracts/TRGY_Vault.sol:21"
+          },
+          {
+            "label": "mintCap",
+            "offset": 0,
+            "slot": "153",
+            "type": "t_uint256",
+            "contract": "TRGY_Vault",
+            "src": "contracts/TRGY_Vault.sol:23"
+          },
+          {
+            "label": "burnCap",
+            "offset": 0,
+            "slot": "154",
+            "type": "t_uint256",
+            "contract": "TRGY_Vault",
+            "src": "contracts/TRGY_Vault.sol:24"
+          },
+          {
+            "label": "PriceOracle",
+            "offset": 0,
+            "slot": "155",
+            "type": "t_address",
+            "contract": "TRGY_Vault",
+            "src": "contracts/TRGY_Vault.sol:26"
+          },
+          {
+            "label": "treasury",
+            "offset": 0,
+            "slot": "156",
+            "type": "t_address",
+            "contract": "TRGY_Vault",
+            "src": "contracts/TRGY_Vault.sol:30"
+          },
+          {
+            "label": "_blacklistedAddresses",
+            "offset": 0,
+            "slot": "157",
+            "type": "t_array(t_address)dyn_storage",
+            "contract": "TRGY_Vault",
+            "src": "contracts/TRGY_Vault.sol:31"
+          },
+          {
+            "label": "lockedTokens",
+            "offset": 0,
+            "slot": "158",
+            "type": "t_mapping(t_address,t_uint256)",
+            "contract": "TRGY_Vault",
+            "src": "contracts/TRGY_Vault.sol:33"
+          },
+          {
+            "label": "paused",
+            "offset": 0,
+            "slot": "159",
+            "type": "t_bool",
+            "contract": "TRGY_Vault",
+            "src": "contracts/TRGY_Vault.sol:34"
+          },
+          {
+            "label": "netMintUser",
+            "offset": 0,
+            "slot": "160",
+            "type": "t_mapping(t_address,t_uint256)",
+            "contract": "TRGY_Vault",
+            "src": "contracts/TRGY_Vault.sol:36"
+          },
+          {
+            "label": "netMintGlobal",
+            "offset": 0,
+            "slot": "161",
+            "type": "t_uint256",
+            "contract": "TRGY_Vault",
+            "src": "contracts/TRGY_Vault.sol:37"
+          },
+          {
+            "label": "totalBurnt",
+            "offset": 0,
+            "slot": "162",
+            "type": "t_uint256",
+            "contract": "TRGY_Vault",
+            "src": "contracts/TRGY_Vault.sol:38"
+          },
+          {
+            "label": "userFTMBalance",
+            "offset": 0,
+            "slot": "163",
+            "type": "t_mapping(t_address,t_uint256)",
+            "contract": "TRGY_Vault",
+            "src": "contracts/TRGY_Vault.sol:40"
+          },
+          {
+            "label": "totalFTM",
+            "offset": 0,
+            "slot": "164",
+            "type": "t_uint256",
+            "contract": "TRGY_Vault",
+            "src": "contracts/TRGY_Vault.sol:42"
+          },
+          {
+            "label": "mintersAddresses",
+            "offset": 0,
+            "slot": "165",
+            "type": "t_array(t_address)dyn_storage",
+            "contract": "TRGY_Vault",
+            "src": "contracts/TRGY_Vault.sol:43"
+          },
+          {
+            "label": "trgyTradingVolume",
+            "offset": 0,
+            "slot": "166",
+            "type": "t_uint256",
+            "contract": "TRGY_Vault",
+            "src": "contracts/TRGY_Vault.sol:44"
+          }
+        ],
+        "types": {
+          "t_address": {
+            "label": "address",
+            "numberOfBytes": "20"
+          },
+          "t_array(t_address)dyn_storage": {
+            "label": "address[]",
+            "numberOfBytes": "32"
+          },
+          "t_array(t_uint256)49_storage": {
+            "label": "uint256[49]",
+            "numberOfBytes": "1568"
+          },
+          "t_array(t_uint256)50_storage": {
+            "label": "uint256[50]",
+            "numberOfBytes": "1600"
+          },
+          "t_bool": {
+            "label": "bool",
+            "numberOfBytes": "1"
+          },
+          "t_mapping(t_address,t_uint256)": {
+            "label": "mapping(address => uint256)",
+            "numberOfBytes": "32"
+          },
+          "t_uint256": {
+            "label": "uint256",
+            "numberOfBytes": "32"
+          },
+          "t_uint8": {
+            "label": "uint8",
+            "numberOfBytes": "1"
+          }
+        }
+      }
+    },
+    "148edcfab8bc438ebd0efa456306a8e88971d60ff888c01b1f3b94db1875b0cb": {
+      "address": "0xA0dEc45CF9c3acDb8ae5533c0d6FB51263F43dEB",
+      "txHash": "0x4d5fe03489177db4c16b1fa8cdc222aa0637044e095d8457cf9b465fdda5e748",
+      "layout": {
+        "solcVersion": "0.8.9",
+        "storage": [
+          {
+            "label": "_initialized",
+            "offset": 0,
+            "slot": "0",
+            "type": "t_uint8",
+            "contract": "Initializable",
+            "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:63",
+            "retypedFrom": "bool"
+          },
+          {
+            "label": "_initializing",
+            "offset": 1,
+            "slot": "0",
+            "type": "t_bool",
+            "contract": "Initializable",
+            "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:68"
+          },
+          {
+            "label": "_status",
+            "offset": 0,
+            "slot": "1",
+            "type": "t_uint256",
+            "contract": "ReentrancyGuardUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/security/ReentrancyGuardUpgradeable.sol:38"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "2",
+            "type": "t_array(t_uint256)49_storage",
+            "contract": "ReentrancyGuardUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/security/ReentrancyGuardUpgradeable.sol:88"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "51",
+            "type": "t_array(t_uint256)50_storage",
+            "contract": "ContextUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/utils/ContextUpgradeable.sol:36"
+          },
+          {
+            "label": "_owner",
+            "offset": 0,
+            "slot": "101",
+            "type": "t_address",
+            "contract": "OwnableUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:22"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "102",
+            "type": "t_array(t_uint256)49_storage",
+            "contract": "OwnableUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:94"
+          },
+          {
+            "label": "WATT",
+            "offset": 0,
+            "slot": "151",
+            "type": "t_address",
+            "contract": "Energy_Vault",
+            "src": "contracts/Energy_Vault.sol:22"
+          },
+          {
+            "label": "DRR",
+            "offset": 0,
+            "slot": "152",
+            "type": "t_address",
+            "contract": "Energy_Vault",
+            "src": "contracts/Energy_Vault.sol:23"
+          },
+          {
+            "label": "PriceOracle",
+            "offset": 0,
+            "slot": "153",
+            "type": "t_address",
+            "contract": "Energy_Vault",
+            "src": "contracts/Energy_Vault.sol:25"
+          },
+          {
+            "label": "gasStation",
+            "offset": 0,
+            "slot": "154",
+            "type": "t_address",
+            "contract": "Energy_Vault",
+            "src": "contracts/Energy_Vault.sol:26"
+          },
+          {
+            "label": "paused",
+            "offset": 20,
+            "slot": "154",
+            "type": "t_bool",
+            "contract": "Energy_Vault",
+            "src": "contracts/Energy_Vault.sol:27"
+          },
+          {
+            "label": "wattUserBalance",
+            "offset": 0,
+            "slot": "155",
+            "type": "t_mapping(t_address,t_uint256)",
+            "contract": "Energy_Vault",
+            "src": "contracts/Energy_Vault.sol:29"
+          },
+          {
+            "label": "wattNetMintGlobal",
+            "offset": 0,
+            "slot": "156",
+            "type": "t_uint256",
+            "contract": "Energy_Vault",
+            "src": "contracts/Energy_Vault.sol:30"
+          },
+          {
+            "label": "drrUserBalance",
+            "offset": 0,
+            "slot": "157",
+            "type": "t_mapping(t_address,t_uint256)",
+            "contract": "Energy_Vault",
+            "src": "contracts/Energy_Vault.sol:31"
+          },
+          {
+            "label": "drrNetMintGlobal",
+            "offset": 0,
+            "slot": "158",
+            "type": "t_uint256",
+            "contract": "Energy_Vault",
+            "src": "contracts/Energy_Vault.sol:32"
+          },
+          {
+            "label": "totalWATTBurnt",
+            "offset": 0,
+            "slot": "159",
+            "type": "t_uint256",
+            "contract": "Energy_Vault",
+            "src": "contracts/Energy_Vault.sol:33"
+          },
+          {
+            "label": "totalDRRBurnt",
+            "offset": 0,
+            "slot": "160",
+            "type": "t_uint256",
+            "contract": "Energy_Vault",
+            "src": "contracts/Energy_Vault.sol:34"
+          },
+          {
+            "label": "mintersAddresses",
+            "offset": 0,
+            "slot": "161",
+            "type": "t_array(t_address)dyn_storage",
+            "contract": "Energy_Vault",
+            "src": "contracts/Energy_Vault.sol:35"
+          },
+          {
+            "label": "wattTradingVolume",
+            "offset": 0,
+            "slot": "162",
+            "type": "t_uint256",
+            "contract": "Energy_Vault",
+            "src": "contracts/Energy_Vault.sol:36"
+          },
+          {
+            "label": "drrTradingVolume",
+            "offset": 0,
+            "slot": "163",
+            "type": "t_uint256",
+            "contract": "Energy_Vault",
+            "src": "contracts/Energy_Vault.sol:37"
+          },
+          {
+            "label": "TRGY",
+            "offset": 0,
+            "slot": "164",
+            "type": "t_address",
+            "contract": "Energy_Vault",
+            "src": "contracts/Energy_Vault.sol:39"
+          },
+          {
+            "label": "TRGYVault",
+            "offset": 0,
+            "slot": "165",
+            "type": "t_address",
+            "contract": "Energy_Vault",
+            "src": "contracts/Energy_Vault.sol:40"
+          },
+          {
+            "label": "listings",
+            "offset": 0,
+            "slot": "166",
+            "type": "t_mapping(t_address,t_array(t_struct(Listing)896_storage)dyn_storage)",
+            "contract": "Energy_Vault",
+            "src": "contracts/Energy_Vault.sol:47"
+          },
+          {
+            "label": "globalListings",
+            "offset": 0,
+            "slot": "167",
+            "type": "t_mapping(t_address,t_array(t_struct(Listing)896_storage)dyn_storage)",
+            "contract": "Energy_Vault",
+            "src": "contracts/Energy_Vault.sol:48"
+          },
+          {
+            "label": "wattTradingPool",
+            "offset": 0,
+            "slot": "168",
+            "type": "t_mapping(t_address,t_uint256)",
+            "contract": "Energy_Vault",
+            "src": "contracts/Energy_Vault.sol:49"
+          }
+        ],
+        "types": {
+          "t_address": {
+            "label": "address",
+            "numberOfBytes": "20"
+          },
+          "t_array(t_address)dyn_storage": {
+            "label": "address[]",
+            "numberOfBytes": "32"
+          },
+          "t_array(t_struct(Listing)896_storage)dyn_storage": {
+            "label": "struct Energy_Vault.Listing[]",
+            "numberOfBytes": "32"
+          },
+          "t_array(t_uint256)49_storage": {
+            "label": "uint256[49]",
+            "numberOfBytes": "1568"
+          },
+          "t_array(t_uint256)50_storage": {
+            "label": "uint256[50]",
+            "numberOfBytes": "1600"
+          },
+          "t_bool": {
+            "label": "bool",
+            "numberOfBytes": "1"
+          },
+          "t_mapping(t_address,t_array(t_struct(Listing)896_storage)dyn_storage)": {
+            "label": "mapping(address => struct Energy_Vault.Listing[])",
+            "numberOfBytes": "32"
+          },
+          "t_mapping(t_address,t_uint256)": {
+            "label": "mapping(address => uint256)",
+            "numberOfBytes": "32"
+          },
+          "t_struct(Listing)896_storage": {
+            "label": "struct Energy_Vault.Listing",
+            "members": [
+              {
+                "label": "energyAmount",
+                "type": "t_uint256",
+                "offset": 0,
+                "slot": "0"
+              },
+              {
+                "label": "price",
+                "type": "t_uint256",
+                "offset": 0,
+                "slot": "1"
+              },
+              {
+                "label": "seller",
+                "type": "t_address",
+                "offset": 0,
+                "slot": "2"
+              }
+            ],
+            "numberOfBytes": "96"
           },
           "t_uint256": {
             "label": "uint256",
