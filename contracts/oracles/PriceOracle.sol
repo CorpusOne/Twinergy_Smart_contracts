@@ -11,6 +11,7 @@ contract PriceOracle is IPriceOracle,  Initializable,  OwnableUpgradeable, Reent
 
     uint256 FTMEUR;
     bool paused;
+    mapping(address => uint256) public prices;
 
     function oracle_init() initializer external {
           paused = false;
@@ -41,6 +42,12 @@ contract PriceOracle is IPriceOracle,  Initializable,  OwnableUpgradeable, Reent
         return FTMEUR;
     }
 
-    
+    function setPrice(address user, uint256 _price)  external isPaused {
+        prices[user] = _price;
+    }
+
+    function getPrice(address user)  external view isPaused returns(uint256){
+        return prices[user];
+    }
     
 }

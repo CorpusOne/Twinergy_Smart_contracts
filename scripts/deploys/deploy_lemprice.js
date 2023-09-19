@@ -4,7 +4,7 @@ async function main() {
   const LemPrice = await ethers.getContractFactory("LEMPrice");
 
   const lemPrice = await upgrades.deployProxy(LemPrice, [], {
-    initializer: "station_init",
+    initializer: "init",
   });
 
   await lemPrice.deployed();

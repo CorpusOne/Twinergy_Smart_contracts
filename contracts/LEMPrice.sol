@@ -52,11 +52,40 @@ contract LEMPrice is
         }
     }
 
+    function getPrice(
+        string calldata _timestamp,
+        string calldata _location
+    ) external view returns(uint256 price) {
+        Price memory _price = prices[_timestamp][prices[_timestamp].length -1];
+        if(keccak256(abi.encodePacked(_location)) == keccak256(abi.encodePacked("Hagedorn"))){
+            price = convertStringToUint(_price.Hagedorn);
+            return price;
+        }
+
+         if(keccak256(abi.encodePacked(_location)) == keccak256(abi.encodePacked("Bristol"))){
+            price = convertStringToUint(_price.Bristol);
+            return price;
+        }
+
+         if(keccak256(abi.encodePacked(_location)) == keccak256(abi.encodePacked("Benetutti"))){
+            price = convertStringToUint(_price.Benetutti);
+            return price;
+        }
+    }
+
     function pause() external nonReentrant onlyOwner {
         paused = true;
     }
 
     function unPause() external nonReentrant onlyOwner {
         paused = false;
+    }
+
+    function convertStringToUint(
+        string memory _str
+    ) internal pure returns (uint256) {
+        bytes32 result = keccak256(abi.encodePacked(_str));
+        uint256 convertedUint = uint256(result);
+        return convertedUint;
     }
 }

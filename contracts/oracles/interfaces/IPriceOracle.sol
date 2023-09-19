@@ -6,4 +6,5 @@ interface IPriceOracle {
     function getFTMEUR()  external view returns(uint256);
     function pauseOracle() external;
     function unPauseOracle() external;
+    function getPrice(address user)  external view  returns(uint256);
 }
