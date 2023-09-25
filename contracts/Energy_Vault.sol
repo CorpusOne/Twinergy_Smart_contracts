@@ -59,6 +59,9 @@ contract Energy_Vault is
     }
     mapping(address => Transaction) public transaction;
     address LemPrice;
+    uint256 public globalCounts;
+    mapping(address => uint) public userlistCount;
+
 
     /**
      * Events
@@ -159,6 +162,7 @@ contract Energy_Vault is
         uint256 _globalIndex = globalListings.length;
         uint256 _sellerIndex = listings[msg.sender].length;
 
+
         listings[msg.sender].push(
             Listing(
                 _energyAmount,
@@ -179,6 +183,8 @@ contract Energy_Vault is
         );
         wattUserBalance[msg.sender] -= _energyAmount;
         wattTradingPool[msg.sender] += _energyAmount;
+        userlistCount[msg.sender] += 1;
+        globalCounts += 1;
         emit Trade("New Listing Created", msg.sender, _price, _energyAmount);
     }
 
