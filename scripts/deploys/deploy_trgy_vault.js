@@ -4,20 +4,6 @@ let tokens = {
   TRGY: null,
 };
 
-async function deployTRGY() {
-  const TRGY = await ethers.getContractFactory("TRGY");
-  console.log(`deploying TRGY token`);
-
-  const TWtoken = await TRGY.deploy();
-
-  await TWtoken.deployed();
-  
-  console.log(`TRGY token is deployed at ${TWtoken.address}`);
-  tokens.TRGY = TWtoken.address;
-  return TWtoken.address;
-}
-
-
 async function deployTreasury(FTM) {
   const Treasury = await ethers.getContractFactory("Treasury");
   console.log("deploying Treasury");
@@ -65,7 +51,8 @@ async function main() {
   const treasury = await deployTreasury(FTM)
 
   // deploy tokens and oracle contracts
-  const TRGY = await deployTRGY();
+  const TRGY = "0x1255b5f197b574Ba9783A08C4c0360DDC9bA4d0C";
+  tokens.TRGY = TRGY;
 
   const vault = await upgrades.deployProxy(
     Vault,

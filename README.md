@@ -12,9 +12,7 @@ npx hardhat node
 npx hardhat run scripts/deploy.js
 ```
 
-deploying Energy Vault
-deploying WATT token
-WATT token is deployed at 0x4E9f7BD2E8162Af182868ebee803434D5288D1bf
-deploying DRR token
-DRR token is deployed at 0x7b8837C9C163A37EDF171A0AC709E488ecf1008e
-Energy Vault deployed to: 0x736A76D6862324796b907F756B470C1Cad8a7C07
+
+WATT: 0x15a27768BD762F5F279975eC08F2C0FDA2c1BD8c
+DRR: 0xff66C6fff0f7cAf9F003c1e2C6adc01433BE1313
+Energy Vault: 0x1204a7149814f7DF24d09195174407fd7400bC8a

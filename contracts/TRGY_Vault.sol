@@ -203,18 +203,19 @@ contract TRGY_Vault is ITRGYVault,
         _blacklistedAddresses[index] = _blacklistedAddresses[
             _blacklistedAddresses.length - 1
         ];
-
         _blacklistedAddresses.pop();
-
         emit RemoveAddressFromBlacklist(_address);
     }
-
+    function increaseTRGYTradingVol(uint256 amount) external nonReentrant isPaused {
+        trgyTradingVolume += amount;
+     }
+    function decreaseTRGYTradingVol(uint256 amount) external nonReentrant isPaused {
+        trgyTradingVolume -= amount;
+     }
     /**
      * Check for blacklisted address
      */
-     function increaseTRGYTradingVol(uint256 amount) external nonReentrant isPaused {
-        trgyTradingVolume += amount;
-     }
+ 
     function checkForBlacklistedAddress(
         address _address
     ) public view returns (bool) {

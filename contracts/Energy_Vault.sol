@@ -42,11 +42,8 @@ contract Energy_Vault is
         uint256 energyAmount;
         uint256 price;
         address seller;
-        uint256 sellerIndex;
-        uint256 globalIndex;
     }
-    mapping(address => Listing[]) public listings;
-    Listing[] public globalListings;
+    Listing[] public listings;
     mapping(address => uint256) public wattTradingPool;
     mapping(address => uint256) public trgPool;
     struct Transaction {
@@ -56,11 +53,11 @@ contract Energy_Vault is
         address seller;
         uint256 price;
         uint256 energyAmount;
+        uint256 txIndex;
     }
-    mapping(address => Transaction) public transaction;
+    mapping(address => Transaction[]) public transactions;
     address LemPrice;
-    uint256 public globalCounts;
-    mapping(address => uint) public userlistCount;
+    uint256 public listCount;
 
 
     /**
@@ -159,58 +156,35 @@ contract Energy_Vault is
             "Insufficient WATT balance"
         );
         uint256 _price = IPriceOracle(PriceOracle).getPrice(msg.sender);
-        uint256 _globalIndex = globalListings.length;
-        uint256 _sellerIndex = listings[msg.sender].length;
-
-
-        listings[msg.sender].push(
+        listings.push(
             Listing(
                 _energyAmount,
                 _price,
-                msg.sender,
-                _sellerIndex,
-                _globalIndex
+                msg.sender
             )
         );
-        globalListings.push(
-            Listing(
-                _energyAmount,
-                _price,
-                msg.sender,
-                _sellerIndex,
-                _globalIndex
-            )
-        );
+       
         wattUserBalance[msg.sender] -= _energyAmount;
         wattTradingPool[msg.sender] += _energyAmount;
-        userlistCount[msg.sender] += 1;
-        globalCounts += 1;
+        listCount += 1;
         emit Trade("New Listing Created", msg.sender, _price, _energyAmount);
     }
 
     function cancelListing(uint256 index) external nonReentrant isPaused {
-        require(index < listings[msg.sender].length, "Invalid index");
+        require(index < listings.length, "Invalid index");
         require(index >= 0, "Invalid index");
         // Shift elements to the left starting from the index to be removed
-        Listing memory listing = listings[msg.sender][index];
-        for (uint256 i = index; i < listings[msg.sender].length - 1; i++) {
-            listings[msg.sender][i] = listings[msg.sender][i + 1];
-        }
-        for (
-            uint256 i = listing.globalIndex;
-            i < globalListings.length - 1;
-            i++
-        ) {
-            globalListings[i] = globalListings[i + 1];
+        for (uint256 i = index; i < listings.length - 1; i++) {
+            listings[i] = listings[i + 1];
         }
 
-        wattUserBalance[msg.sender] += globalListings[globalListings.length - 1]
+        wattUserBalance[msg.sender] += listings[listings.length - 1]
             .energyAmount;
-        wattTradingPool[msg.sender] -= globalListings[globalListings.length - 1]
+        wattTradingPool[msg.sender] -= listings[listings.length - 1]
             .energyAmount;
+        listCount -= 1; 
         // Remove the last element
-        listings[msg.sender].pop();
-        globalListings.pop();
+        listings.pop();
     }
 
     // Buy energy
@@ -218,72 +192,113 @@ contract Energy_Vault is
         address seller,
         uint256 index,
         address recipientMeter
-    ) external nonReentrant isPaused {
-        require(
-            keccak256(abi.encodePacked(transaction[recipientMeter].status)) == keccak256(abi.encodePacked("confirmed")),
-            "You have a pending transaction !!"
-        );
-        require(index < globalListings.length, "Invalid index");
+    ) external nonReentrant isPaused  returns(uint256 txIndex){
+        require(index < listings.length, "Invalid index");
         require(index >= 0, "Invalid index");
         // send TRGY
         bool buySuccess = IERC20(TRGY).transferFrom(
             msg.sender,
             address(this),
-            globalListings[index].price
+            listings[index].price
         );
         if (!buySuccess) revert();
 
         // Add to pool
-        wattTradingPool[seller] -= globalListings[index].energyAmount;
-        trgPool[seller] += globalListings[index].price;
+        wattTradingPool[seller] -= listings[index].energyAmount;
+        trgPool[seller] += listings[index].price;
         ITRGYVault(TRGYVault).increaseTRGYTradingVol(
-            globalListings[index].price
+            listings[index].price
         );
 
         // Resister transaction
-        transaction[recipientMeter] = Transaction(
+        uint256 _txIndex = transactions[recipientMeter].length;
+        transactions[recipientMeter].push(Transaction(
             "pending",
             recipientMeter,
             msg.sender,
             seller,
-            globalListings[index].price,
-            globalListings[index].energyAmount
-        );
+            listings[index].price,
+            listings[index].energyAmount,
+            transactions[recipientMeter].length
+           ));
+
+
+        listCount -= 1;
 
         // Destroy Listing
         // Shift elements to the left starting from the index to be removed
-        uint256 sellerIndex = globalListings[index].sellerIndex;
-        for (uint256 i = sellerIndex; i < listings[seller].length - 1; i++) {
-            listings[seller][i] = listings[seller][i + 1];
-        }
-        for (uint256 i = index; i < globalListings.length - 1; i++) {
-            globalListings[i] = globalListings[i + 1];
+ 
+        for (uint256 i = index; i < listings.length - 1; i++) {
+            listings[i] = listings[i + 1];
         }
         emit Trade(
             "Listing bought",
             msg.sender,
-            globalListings[index].price,
-            globalListings[index].energyAmount
+            listings[index].price,
+            listings[index].energyAmount
         );
         // Remove the last element
-        listings[seller].pop();
-        globalListings.pop();
+        listings.pop();
+        return txIndex = _txIndex;
     }
 
-    function confirmTransaction() external nonReentrant isPaused {
-        IERC20(TRGY).approve(address(this), transaction[msg.sender].price);
+    // Cancle buy
+        function cancelBuy(
+        address seller,
+        uint256 _price,
+        uint256 _energyAmount
+    ) external nonReentrant isPaused {
+        // send TRGY
+        IERC20(TRGY).approve(address(this), _price);
+        bool cancelSuccess = IERC20(TRGY).transferFrom(
+            address(this),
+            msg.sender,
+           _price
+        );
+        if (!cancelSuccess) revert();
+
+        listings.push(
+            Listing(
+                _energyAmount,
+                _price,
+                seller
+            )
+        );
+        listCount += 1;
+
+        // Add to pool
+        wattTradingPool[seller] += _energyAmount;
+        trgPool[seller] -= _price;
+        ITRGYVault(TRGYVault).decreaseTRGYTradingVol( _price);
+
+        emit Trade(
+            "Listing ",
+            msg.sender,
+            _price,
+            _energyAmount
+        );
+
+    }
+
+    function confirmTransaction(uint256 index) external nonReentrant isPaused {
+        IERC20(TRGY).approve(address(this), transactions[msg.sender][index].price);
         bool buySuccess = IERC20(TRGY).transferFrom(
             address(this),
-            transaction[msg.sender].seller,
-            transaction[msg.sender].price
+            transactions[msg.sender][index].seller,
+            transactions[msg.sender][index].price
         );
         if (!buySuccess) revert();
-        transaction[msg.sender].status = "confirmed";
-        wattUserBalance[msg.sender] += transaction[msg.sender].energyAmount;
-        wattTradingVolume += transaction[msg.sender].energyAmount;
+        transactions[msg.sender][index].status = "confirmed";
+        wattUserBalance[msg.sender] += transactions[msg.sender][index].energyAmount;
+        wattTradingVolume += transactions[msg.sender][index].energyAmount;
     }
 
+
+
     // Control functuons
+    function setCount(uint256 _listCount) external nonReentrant onlyOwner {
+        listCount = _listCount;
+    }
     function setTRGY(address _TRGY) external nonReentrant onlyOwner {
         require(_TRGY != address(0), "address cannot be a zero address");
         TRGY = _TRGY;
