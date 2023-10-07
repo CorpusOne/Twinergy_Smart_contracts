@@ -25,6 +25,4 @@ interface ITRGY {
      */
     function getGlobalMint() external returns (uint256);
 
-   
-    
 }

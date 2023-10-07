@@ -243,7 +243,7 @@ contract Energy_Vault is
     }
 
     // Cancle buy
-        function cancelBuy(
+    function cancelBuy(
         address seller,
         uint256 _price,
         uint256 _energyAmount
@@ -270,7 +270,6 @@ contract Energy_Vault is
         wattTradingPool[seller] += _energyAmount;
         trgPool[seller] -= _price;
         ITRGYVault(TRGYVault).decreaseTRGYTradingVol( _price);
-
         emit Trade(
             "Listing ",
             msg.sender,
@@ -299,6 +298,7 @@ contract Energy_Vault is
     function setCount(uint256 _listCount) external nonReentrant onlyOwner {
         listCount = _listCount;
     }
+    
     function setTRGY(address _TRGY) external nonReentrant onlyOwner {
         require(_TRGY != address(0), "address cannot be a zero address");
         TRGY = _TRGY;

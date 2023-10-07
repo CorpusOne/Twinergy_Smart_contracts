@@ -11,7 +11,6 @@ contract MeterReadings is
     OwnableUpgradeable
 {
     bool public paused;
-
     struct Reading {
         string timestamp;
         string inputReading;
@@ -19,6 +18,12 @@ contract MeterReadings is
     }
     mapping(address => Reading[]) public readings;
     mapping(address => uint) public counts;
+    struct TransactionReading {
+        string timestamp;
+        uint256 inputReading;
+        uint256 outputReading;
+    }
+    mapping(address => TransactionReading) public transactionReadings;
 
     function init() external initializer {
         paused = false;
@@ -34,11 +39,19 @@ contract MeterReadings is
             Reading(_timestamp, _inputReading, _outputReading)
         );
         counts[msg.sender] += 1;
-        // for (uint256 i = 0; i < _timestamp.length; i++) {
-        //     readings[msg.sender].push(Reading(_timestamp[i], _reading[i]));
-        //     counts[msg.sender] += 1;
-        // }
     }
+
+     function setTransactionReading(
+        string memory _timestamp,
+        uint256 _inputReading,
+        uint256 _outputReading
+    ) external {
+            uint256 input = transactionReadings[msg.sender].inputReading + _inputReading;
+            uint256 output = transactionReadings[msg.sender].outputReading + _outputReading;
+            transactionReadings[msg.sender] = TransactionReading(_timestamp, input, output);
+    }
+
+
 
     function pause() external nonReentrant onlyOwner {
         paused = true;
