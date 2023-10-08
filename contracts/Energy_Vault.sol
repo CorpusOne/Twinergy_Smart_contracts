@@ -58,6 +58,7 @@ contract Energy_Vault is
     mapping(address => Transaction[]) public transactions;
     address LemPrice;
     uint256 public listCount;
+    mapping(string => uint256) txnIndex;
 
 
     /**
@@ -191,8 +192,9 @@ contract Energy_Vault is
     function buyEnergy(
         address seller,
         uint256 index,
-        address recipientMeter
-    ) external nonReentrant isPaused  returns(uint256 txIndex){
+        address recipientMeter,
+        string memory txnId
+    ) public nonReentrant isPaused {
         require(index < listings.length, "Invalid index");
         require(index >= 0, "Invalid index");
         // send TRGY
@@ -211,7 +213,7 @@ contract Energy_Vault is
         );
 
         // Resister transaction
-        uint256 _txIndex = transactions[recipientMeter].length;
+        txnIndex[txnId] = transactions[recipientMeter].length;
         transactions[recipientMeter].push(Transaction(
             "pending",
             recipientMeter,
@@ -239,7 +241,6 @@ contract Energy_Vault is
         );
         // Remove the last element
         listings.pop();
-        return txIndex = _txIndex;
     }
 
     // Cancle buy
@@ -279,7 +280,8 @@ contract Energy_Vault is
 
     }
 
-    function confirmTransaction(uint256 index) external nonReentrant isPaused {
+    function confirmTransaction(string memory txnId) external nonReentrant isPaused {
+        uint256 index = txnIndex[txnId];
         IERC20(TRGY).approve(address(this), transactions[msg.sender][index].price);
         bool buySuccess = IERC20(TRGY).transferFrom(
             address(this),
