@@ -290,7 +290,7 @@ contract Energy_Vault is
         );
         if (!buySuccess) revert();
         transactions[msg.sender][index].status = "confirmed";
-        wattUserBalance[msg.sender] += transactions[msg.sender][index].energyAmount;
+        wattUserBalance[transactions[msg.sender][index].buyer] += transactions[msg.sender][index].energyAmount;
         wattTradingVolume += transactions[msg.sender][index].energyAmount;
     }
 
