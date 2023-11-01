@@ -1,0 +1,25 @@
+const { ethers, upgrades } = require("hardhat");
+
+
+async function main() {
+  const OrderBook = await ethers.getContractFactory("OrderBook");
+
+  const orderBook = await upgrades.deployProxy(
+    OrderBook,
+    ["0x1204a7149814f7DF24d09195174407fd7400bC8a"],
+    {
+      initializer: "init",
+    }
+  );
+
+  await orderBook.deployed();
+
+  console.log("Order book deployed to:", orderBook.address);
+
+    // Set price Oracle
+    await orderBook.addPriceOracle("0xfE16f3b2eDEDc90809c03969E912687dB3681F03")
+
+
+}
+
+main();
