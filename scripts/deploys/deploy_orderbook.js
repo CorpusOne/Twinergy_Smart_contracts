@@ -6,7 +6,7 @@ async function main() {
 
   const orderBook = await upgrades.deployProxy(
     OrderBook,
-    ["0x1204a7149814f7DF24d09195174407fd7400bC8a"],
+    ["0x1204a7149814f7DF24d09195174407fd7400bC8a", "0x1255b5f197b574Ba9783A08C4c0360DDC9bA4d0C"],
     {
       initializer: "init",
     }
@@ -16,8 +16,8 @@ async function main() {
 
   console.log("Order book deployed to:", orderBook.address);
 
-    // Set price Oracle
-    await orderBook.addPriceOracle("0xfE16f3b2eDEDc90809c03969E912687dB3681F03")
+  // Set price Oracle
+  await orderBook.addPriceOracle("0xfE16f3b2eDEDc90809c03969E912687dB3681F03")
 
 
 }

@@ -7,15 +7,13 @@ import "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol";
 import "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
 import "@openzeppelin/contracts-upgradeable/utils/math/SafeMathUpgradeable.sol";
 
-import "./oracles/interfaces/IPriceOracle.sol";
 import "./tokens/interfaces/IWATT.sol";
 import "./tokens/interfaces/IDRR.sol";
 import "./interfaces/IGasStation.sol";
 import "./interfaces/IEnergyVault.sol";
 import "./interfaces/ITRGYVault.sol";
-import "./interfaces/ILEMPrice.sol";
 
-contract Energy_Vault is 
+contract Energy_Vault is
     Initializable,
     IEnergyVault,
     ReentrancyGuardUpgradeable,
@@ -24,9 +22,10 @@ contract Energy_Vault is
     address WATT;
     address DRR;
 
-    address PriceOracle;
     address gasStation;
     bool public paused;
+
+    address orderBook;
 
     mapping(address => uint256) public wattUserBalance;
     uint256 public wattNetMintGlobal;
@@ -40,27 +39,8 @@ contract Energy_Vault is
 
     address TRGY;
     address TRGYVault;
-    struct Listing {
-        uint256 energyAmount;
-        uint256 price;
-        address seller;
-    }
-    Listing[] public listings;
     mapping(address => uint256) public wattTradingPool;
-    mapping(address => uint256) public trgPool;
-    struct Transaction {
-        string status;
-        address recipientMeter;
-        address buyer;
-        address seller;
-        uint256 price;
-        uint256 energyAmount;
-        uint256 txIndex;
-    }
-    mapping(address => Transaction[]) public transactions;
-    address LemPrice;
-    uint256 public listCount;
-    mapping(string => uint256) txnIndex;
+    mapping(address => uint256) public trgyTradingPool;
 
     /**
      * Events
@@ -75,13 +55,6 @@ contract Energy_Vault is
         address indexed _account,
         address indexed _Token,
         uint256 _amount
-    );
-
-    event Trade(
-        string action,
-        address indexed _user,
-        uint256 price,
-        uint256 energy
     );
 
     // Initialize
@@ -100,6 +73,11 @@ contract Energy_Vault is
     // Modifiers
     modifier isPaused() {
         require(!paused, "All activities have been haulted");
+        _;
+    }
+
+    modifier onlyOrderBook(){
+         require(msg.sender == orderBook, "You are not permitted to perform this action");
         _;
     }
 
@@ -149,151 +127,51 @@ contract Energy_Vault is
         emit Burn(msg.sender, DRR, _amount);
     }
 
-    // Create Listing
-    function createListing(
-        uint256 _energyAmount,
-        uint256 _price,
-        address user
-    ) external nonReentrant isPaused {
-        require(
-            wattUserBalance[user] >= _energyAmount,
-            "Insufficient WATT balance"
-        );
-        listings.push(Listing(_energyAmount, _price, user));
-        wattUserBalance[user] -= _energyAmount;
-        wattTradingPool[user] += _energyAmount;
-        listCount += 1;
-        emit Trade(
-            "New Listing Created",
-            user,
-            _price,
-            _energyAmount
-        );
-        
+    function addTRGYPool(uint256 _amount, address _user) external nonReentrant isPaused onlyOrderBook{
+        trgyTradingPool[_user] += _amount;
+    }
+    function deductTRGYPool(uint256 _amount, address _user) external nonReentrant isPaused onlyOrderBook{
+        trgyTradingPool[_user] -= _amount;
     }
 
-    function cancelListing(uint256 index) external nonReentrant isPaused {
-        require(index < listings.length, "Invalid index");
-        require(index >= 0, "Invalid index");
-        // Shift elements to the left starting from the index to be removed
-        for (uint256 i = index; i < listings.length - 1; i++) {
-            listings[i] = listings[i + 1];
-        }
-
-        wattUserBalance[msg.sender] += listings[listings.length - 1]
-            .energyAmount;
-        wattTradingPool[msg.sender] -= listings[listings.length - 1]
-            .energyAmount;
-        listCount -= 1;
-        // Remove the last element
-        listings.pop();
+    function addWATTPool(uint256 _amount, address _user) external nonReentrant isPaused onlyOrderBook{
+         wattTradingPool[_user] += _amount;
     }
 
-    // Buy energy
-    function buyEnergy(
-        address seller,
-        uint256 index,
-        address recipientMeter,
-        string memory txnId
-    ) public nonReentrant isPaused {
-        require(index < listings.length, "Invalid index");
-        require(index >= 0, "Invalid index");
-        // send TRGY
-        bool buySuccess = IERC20(TRGY).transferFrom(
-            msg.sender,
-            address(this),
-            listings[index].price
-        );
-        if (!buySuccess) revert();
-
-        // Add to pool
-        wattTradingPool[seller] -= listings[index].energyAmount;
-        trgPool[seller] += listings[index].price;
-        ITRGYVault(TRGYVault).increaseTRGYTradingVol(listings[index].price);
-
-        // Resister transaction
-        txnIndex[txnId] = transactions[recipientMeter].length;
-        transactions[recipientMeter].push(
-            Transaction(
-                "pending",
-                recipientMeter,
-                msg.sender,
-                seller,
-                listings[index].price,
-                listings[index].energyAmount,
-                transactions[recipientMeter].length
-            )
-        );
-
-        listCount -= 1;
-
-        // Destroy Listing
-        // Shift elements to the left starting from the index to be removed
-
-        for (uint256 i = index; i < listings.length - 1; i++) {
-            listings[i] = listings[i + 1];
-        }
-        emit Trade(
-            "Listing bought",
-            msg.sender,
-            listings[index].price,
-            listings[index].energyAmount
-        );
-        // Remove the last element
-        listings.pop();
+    function deductWATTPool(uint256 _amount, address _user) external nonReentrant isPaused onlyOrderBook{
+         wattTradingPool[_user] -= _amount;
     }
 
-    // Cancle buy
-    function cancelBuy(
-        address seller,
-        uint256 _price,
-        uint256 _energyAmount
-    ) external nonReentrant isPaused {
-        // send TRGY
-        IERC20(TRGY).approve(address(this), _price);
-        bool cancelSuccess = IERC20(TRGY).transferFrom(
-            address(this),
-            msg.sender,
-            _price
-        );
-        if (!cancelSuccess) revert();
-
-        listings.push(Listing(_energyAmount, _price, seller));
-        listCount += 1;
-
-        // Add to pool
-        wattTradingPool[seller] += _energyAmount;
-        trgPool[seller] -= _price;
-        ITRGYVault(TRGYVault).decreaseTRGYTradingVol(_price);
-        emit Trade("Listing ", msg.sender, _price, _energyAmount);
+    function addWATTUserBalance(address _user, uint256 _amount) external nonReentrant isPaused onlyOrderBook {
+        wattUserBalance[_user] += _amount;
+    }
+    function deductWATTUserBalance(address _user, uint256 _amount) external nonReentrant isPaused onlyOrderBook {
+        wattUserBalance[_user] += _amount;
     }
 
-    function confirmTransaction(
-        string memory txnId
-    ) external nonReentrant isPaused {
-        uint256 index = txnIndex[txnId];
-        IERC20(TRGY).approve(
-            address(this),
-            transactions[msg.sender][index].price
-        );
-        bool buySuccess = IERC20(TRGY).transferFrom(
-            address(this),
-            transactions[msg.sender][index].seller,
-            transactions[msg.sender][index].price
-        );
-        if (!buySuccess) revert();
-        transactions[msg.sender][index].status = "confirmed";
-        wattUserBalance[transactions[msg.sender][index].buyer] += transactions[
-            msg.sender
-        ][index].energyAmount;
-        wattTradingVolume += transactions[msg.sender][index].energyAmount;
+    function withdrawTRGY(address _user, uint256 _amount) external nonReentrant isPaused onlyOrderBook {
+        // Approve the user to withdraw
+        IERC20(TRGY).approve(address(this), _amount);
+
+        // Withdraw the TRGY
+        bool withdawSuccess = IERC20(TRGY).transferFrom(
+                address(this),
+                _user,
+                _amount
+            );
+        if (!withdawSuccess) revert();
+
+        // Remove from Pool
+        trgyTradingPool[_user] -= _amount;
     }
+
+
+    function increaseWATTTradingVolume(uint256 _amount) external nonReentrant isPaused onlyOrderBook {
+        wattTradingVolume += _amount;
+    }
+
 
     // Control functuons
-    function setCount(uint256 _listCount) external nonReentrant onlyOwner {
-        listCount = _listCount;
-    }
-
     function setTRGY(address _TRGY) external nonReentrant onlyOwner {
         require(_TRGY != address(0), "address cannot be a zero address");
         TRGY = _TRGY;
@@ -302,6 +180,11 @@ contract Energy_Vault is
     function setTRGYVault(address _TRGYVault) external nonReentrant onlyOwner {
         require(_TRGYVault != address(0), "address cannot be a zero address");
         TRGYVault = _TRGYVault;
+    }
+
+    function registerOrderBook(address _orderBook) external nonReentrant onlyOwner {
+        require(_orderBook != address(0), "address cannot be a zero address");
+        orderBook = _orderBook;
     }
 
     function pauseVault() external nonReentrant onlyOwner {
@@ -313,16 +196,6 @@ contract Energy_Vault is
     }
 
     // Add PriceOracle vault
-    function addPriceOracle(address _oracle) external onlyOwner isPaused {
-        require(_oracle != address(0), "address cannot be a zero address");
-        PriceOracle = _oracle;
-    }
-
-    function addLEMPriceOracle(address _oracle) external onlyOwner isPaused {
-        require(_oracle != address(0), "address cannot be a zero address");
-        LemPrice = _oracle;
-    }
-
     function format(uint256 _value) internal pure returns (uint256) {
         return _value * 10 ** 18;
     }
