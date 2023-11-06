@@ -60,6 +60,8 @@ contract OrderBook is
 
     event TradeConfimed(address indexed seller, address indexed buyer, uint256 price, uint256 energy, address indexed recipientMeter);
 
+    
+
     // Initialize
     function init(address _energyVault, address _TRGY) external initializer {
         energyVault = _energyVault;

@@ -42,9 +42,9 @@ async function main() {
   // Set TRG vault address
   await vault.setTRGYVault("0x80e565c8B44DB95c52e5AA1c837EA68C5179fF7f")
   // Set price Oracle
-  await vault.addPriceOracle("0xfE16f3b2eDEDc90809c03969E912687dB3681F03")
+  // await vault.addPriceOracle("0xfE16f3b2eDEDc90809c03969E912687dB3681F03")
   // Set LEMPrice Oracle
-  await vault.addLEMPriceOracle("0x8cF5d734faF4b044558b73b2E4b19D5F126f1808")
+  // await vault.addLEMPriceOracle("0x8cF5d734faF4b044558b73b2E4b19D5F126f1808")
 
   console.log("Energy Vault deployed to:", vault.address);
 

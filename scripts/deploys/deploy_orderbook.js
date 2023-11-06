@@ -6,7 +6,7 @@ async function main() {
 
   const orderBook = await upgrades.deployProxy(
     OrderBook,
-    ["0x1204a7149814f7DF24d09195174407fd7400bC8a", "0x1255b5f197b574Ba9783A08C4c0360DDC9bA4d0C"],
+    ["0x4c37E37606E86c2AFcC864B104cB623f4a747912", "0x1255b5f197b574Ba9783A08C4c0360DDC9bA4d0C"],
     {
       initializer: "init",
     }
