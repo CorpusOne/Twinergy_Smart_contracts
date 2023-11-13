@@ -28,6 +28,7 @@ contract OrderBook is
         uint256 price;
         address buyer;
         string timestamp;
+        bool parfill;
     }
     BuyOrder[] public buyOrders;
 
@@ -59,6 +60,11 @@ contract OrderBook is
     event Trade(address indexed seller, address indexed buyer, uint256 price, uint256 energy, address indexed recipientMeter);
 
     event TradeConfimed(address indexed seller, address indexed buyer, uint256 price, uint256 energy, address indexed recipientMeter);
+    
+    // Updated State
+    uint256 public sellOrderCount;
+    uint256 public buyOrderCount;
+    uint256 public transactionCount;
 
     
 
@@ -81,7 +87,6 @@ contract OrderBook is
         uint256 _price,
         string memory _timestamp
     ) external nonReentrant isPaused {
-        if (_price > 0) {
             sellOrders.push(
                 SellOrder(_energyAmount, _price, msg.sender, _timestamp)
             );
@@ -91,18 +96,7 @@ contract OrderBook is
                 _energyAmount
             );
             emit Sell(msg.sender, _price, _energyAmount);
-        } else {
-            uint256 price = IPriceOracle(PriceOracle).getPrice(msg.sender);
-            sellOrders.push(
-                SellOrder(_energyAmount, price, msg.sender, _timestamp)
-            );
-            IEnergyVault(energyVault).addWATTPool(_energyAmount, msg.sender);
-            IEnergyVault(energyVault).deductWATTUserBalance(
-                msg.sender,
-                _energyAmount
-            );
-            emit Sell(msg.sender, price, _energyAmount);
-        }
+            sellOrderCount = sellOrders.length;
     }
 
     function cancelSellOrder(uint256 index) external nonReentrant isPaused {
@@ -123,15 +117,16 @@ contract OrderBook is
 
         // Remove the last element
         sellOrders.pop();
+        sellOrderCount -= 1;
     }
 
     function createBuyOrder(
         uint256 _energyAmount,
         uint256 _price,
         string memory _timestamp,
-        address _recipientMeter
+        address _recipientMeter,
+        bool _parfill
     ) external nonReentrant isPaused {
-        if (_price > 0) {
             bool buySuccess = IERC20(TRGY).transferFrom(
                 msg.sender,
                 energyVault,
@@ -141,24 +136,10 @@ contract OrderBook is
             
             IEnergyVault(energyVault).addTRGYPool(_price, msg.sender);
             buyOrders.push(
-                BuyOrder(_energyAmount, _recipientMeter, _price, msg.sender, _timestamp)
+                BuyOrder(_energyAmount, _recipientMeter, _price, msg.sender, _timestamp, _parfill)
             );
             emit Buy(msg.sender, _price, _energyAmount, _recipientMeter);
-        } else {
-            uint256 price = IPriceOracle(PriceOracle).getPrice(msg.sender);
-             bool buySuccess = IERC20(TRGY).transferFrom(
-                msg.sender,
-                energyVault,
-                price
-            );
-            if (!buySuccess) revert();
-
-            IEnergyVault(energyVault).addTRGYPool(price, msg.sender);
-            buyOrders.push(
-                BuyOrder(_energyAmount, _recipientMeter, price, msg.sender, _timestamp)
-            );
-            emit Buy(msg.sender, price, _energyAmount, _recipientMeter);
-        }
+            buyOrderCount = buyOrders.length;
     }
 
     function cancelBuyOrder(uint256 index) external nonReentrant isPaused {
@@ -174,6 +155,7 @@ contract OrderBook is
 
         // Remove the last element
         buyOrders.pop();
+        buyOrderCount -= 1;
     }
 
     // Buy energy
@@ -200,6 +182,7 @@ contract OrderBook is
               "pending"
         ));
 
+        transactionCount = transactions.length;
         // Destroy orders
         // Shift elements to the left starting from the index to be removed
         for (uint256 i = sellIndex; i < sellOrders.length - 1; i++) {
@@ -264,4 +247,5 @@ contract OrderBook is
     function unPauseBook() external nonReentrant onlyOwner {
         paused = false;
     }
+
 }

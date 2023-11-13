@@ -127,29 +127,29 @@ contract Energy_Vault is
         emit Burn(msg.sender, DRR, _amount);
     }
 
-    function addTRGYPool(uint256 _amount, address _user) external nonReentrant isPaused onlyOrderBook{
+    function addTRGYPool(uint256 _amount, address _user) external nonReentrant isPaused {
         trgyTradingPool[_user] += _amount;
     }
-    function deductTRGYPool(uint256 _amount, address _user) external nonReentrant isPaused onlyOrderBook{
+    function deductTRGYPool(uint256 _amount, address _user) external nonReentrant isPaused {
         trgyTradingPool[_user] -= _amount;
     }
 
-    function addWATTPool(uint256 _amount, address _user) external nonReentrant isPaused onlyOrderBook{
+    function addWATTPool(uint256 _amount, address _user) external nonReentrant isPaused {
          wattTradingPool[_user] += _amount;
     }
 
-    function deductWATTPool(uint256 _amount, address _user) external nonReentrant isPaused onlyOrderBook{
+    function deductWATTPool(uint256 _amount, address _user) external nonReentrant isPaused {
          wattTradingPool[_user] -= _amount;
     }
 
-    function addWATTUserBalance(address _user, uint256 _amount) external nonReentrant isPaused onlyOrderBook {
+    function addWATTUserBalance(address _user, uint256 _amount) external nonReentrant isPaused  {
         wattUserBalance[_user] += _amount;
     }
-    function deductWATTUserBalance(address _user, uint256 _amount) external nonReentrant isPaused onlyOrderBook {
+    function deductWATTUserBalance(address _user, uint256 _amount) external nonReentrant isPaused  {
         wattUserBalance[_user] += _amount;
     }
 
-    function withdrawTRGY(address _user, uint256 _amount) external nonReentrant isPaused onlyOrderBook {
+    function withdrawTRGY(address _user, uint256 _amount) external nonReentrant isPaused  {
         // Approve the user to withdraw
         IERC20(TRGY).approve(address(this), _amount);
 
@@ -166,7 +166,7 @@ contract Energy_Vault is
     }
 
 
-    function increaseWATTTradingVolume(uint256 _amount) external nonReentrant isPaused onlyOrderBook {
+    function increaseWATTTradingVolume(uint256 _amount) external nonReentrant isPaused  {
         wattTradingVolume += _amount;
     }
 
