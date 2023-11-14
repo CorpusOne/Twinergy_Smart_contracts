@@ -53,11 +53,11 @@ contract OrderBook is
     Transaction[] public transactions;
 
     // Events
-    event Buy(address indexed _user, uint256 price, uint256 energy, address indexed recipientMeter);
+    event Buy(address indexed _user, uint256 price, uint256 energy, address indexed recipientMeter, bool partFill, uint256 index);
 
-    event Sell(address indexed _user, uint256 price, uint256 energy);
+    event Sell(address indexed _user, uint256 price, uint256 energy, uint256 index);
 
-    event Trade(address indexed seller, address indexed buyer, uint256 price, uint256 energy, address indexed recipientMeter);
+    event Trade(address indexed seller, address indexed buyer, uint256 price, uint256 energy, address indexed recipientMeter, uint256 index);
 
     event TradeConfimed(address indexed seller, address indexed buyer, uint256 price, uint256 energy, address indexed recipientMeter);
     
@@ -95,7 +95,7 @@ contract OrderBook is
                 msg.sender,
                 _energyAmount
             );
-            emit Sell(msg.sender, _price, _energyAmount);
+            emit Sell(msg.sender, _price, _energyAmount, sellOrders.length - 1);
             sellOrderCount = sellOrders.length;
     }
 
@@ -138,7 +138,7 @@ contract OrderBook is
             buyOrders.push(
                 BuyOrder(_energyAmount, _recipientMeter, _price, msg.sender, _timestamp, _parfill)
             );
-            emit Buy(msg.sender, _price, _energyAmount, _recipientMeter);
+            emit Buy(msg.sender, _price, _energyAmount, _recipientMeter, _parfill, buyOrders.length - 1);
             buyOrderCount = buyOrders.length;
     }
 
@@ -198,7 +198,8 @@ contract OrderBook is
            buyOrders[buyOrders.length - 1].buyer,
            sellOrders[sellOrders.length - 1].price,
            sellOrders[sellOrders.length - 1].energyAmount,
-           buyOrders[buyOrders.length - 1].recipientMeter
+           buyOrders[buyOrders.length - 1].recipientMeter,
+           transactions.length - 1
         );
         // Remove the last element
         sellOrders.pop();
