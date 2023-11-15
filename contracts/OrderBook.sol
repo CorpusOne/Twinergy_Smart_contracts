@@ -53,20 +53,45 @@ contract OrderBook is
     Transaction[] public transactions;
 
     // Events
-    event Buy(address indexed _user, uint256 price, uint256 energy, address indexed recipientMeter, bool partFill, uint256 index);
+    event Buy(
+        address indexed _user,
+        uint256 price,
+        uint256 energy,
+        address indexed recipientMeter,
+        bool partFill,
+        uint256 index
+    );
 
-    event Sell(address indexed _user, uint256 price, uint256 energy, uint256 index);
+    event Sell(
+        address indexed _user,
+        uint256 price,
+        uint256 energy,
+        uint256 index
+    );
 
-    event Trade(address indexed seller, address indexed buyer, uint256 price, uint256 energy, address indexed recipientMeter, uint256 index);
+    event Trade(
+        address indexed seller,
+        address indexed buyer,
+        uint256 price,
+        uint256 energy,
+        address indexed recipientMeter,
+        uint256 index
+    );
 
-    event TradeConfimed(address indexed seller, address indexed buyer, uint256 price, uint256 energy, address indexed recipientMeter);
-    
+    event TradeConfimed(
+        address indexed seller,
+        address indexed buyer,
+        uint256 price,
+        uint256 energy,
+        address indexed recipientMeter
+    );
+
     // Updated State
     uint256 public sellOrderCount;
     uint256 public buyOrderCount;
     uint256 public transactionCount;
-
-    
+    uint256 public fee;
+    address public treasury;
 
     // Initialize
     function init(address _energyVault, address _TRGY) external initializer {
@@ -87,16 +112,16 @@ contract OrderBook is
         uint256 _price,
         string memory _timestamp
     ) external nonReentrant isPaused {
-            sellOrders.push(
-                SellOrder(_energyAmount, _price, msg.sender, _timestamp)
-            );
-            IEnergyVault(energyVault).addWATTPool(_energyAmount, msg.sender);
-            IEnergyVault(energyVault).deductWATTUserBalance(
-                msg.sender,
-                _energyAmount
-            );
-            emit Sell(msg.sender, _price, _energyAmount, sellOrders.length - 1);
-            sellOrderCount = sellOrders.length;
+        sellOrders.push(
+            SellOrder(_energyAmount, _price, msg.sender, _timestamp)
+        );
+        IEnergyVault(energyVault).addWATTPool(_energyAmount, msg.sender);
+        IEnergyVault(energyVault).deductWATTUserBalance(
+            msg.sender,
+            _energyAmount
+        );
+        emit Sell(msg.sender, _price, _energyAmount, sellOrders.length - 1);
+        sellOrderCount = sellOrders.length;
     }
 
     function cancelSellOrder(uint256 index) external nonReentrant isPaused {
@@ -125,21 +150,50 @@ contract OrderBook is
         uint256 _price,
         string memory _timestamp,
         address _recipientMeter,
-        bool _parfill
+        bool _partfill
     ) external nonReentrant isPaused {
-            bool buySuccess = IERC20(TRGY).transferFrom(
+        uint256 _fee = fee;
+        uint256 price;
+        if (_partfill) {
+            _fee = fee * 5;
+            price = _price - _fee;
+        } else {
+            price = _price - fee;
+        }
+
+        // Deduct the fee
+        bool deductFee = IERC20(TRGY).transferFrom(msg.sender, treasury, _fee);
+        if (!deductFee) revert();
+
+        // transfer TRGY to the Vault
+        bool buySuccess = IERC20(TRGY).transferFrom(
+            msg.sender,
+            energyVault,
+            price
+        );
+        if (!buySuccess) revert();
+
+        IEnergyVault(energyVault).addTRGYPool(price, msg.sender);
+        buyOrders.push(
+            BuyOrder(
+                _energyAmount,
+                _recipientMeter,
+                price,
                 msg.sender,
-                energyVault,
-                _price
-            );
-            if (!buySuccess) revert();
-            
-            IEnergyVault(energyVault).addTRGYPool(_price, msg.sender);
-            buyOrders.push(
-                BuyOrder(_energyAmount, _recipientMeter, _price, msg.sender, _timestamp, _parfill)
-            );
-            emit Buy(msg.sender, _price, _energyAmount, _recipientMeter, _parfill, buyOrders.length - 1);
-            buyOrderCount = buyOrders.length;
+                _timestamp,
+                _partfill
+            )
+        );
+        emit Buy(
+            msg.sender,
+            price,
+            _energyAmount,
+            _recipientMeter,
+            _partfill,
+            buyOrders.length - 1
+        );
+
+        buyOrderCount = buyOrders.length;
     }
 
     function cancelBuyOrder(uint256 index) external nonReentrant isPaused {
@@ -151,7 +205,12 @@ contract OrderBook is
         }
 
         // Withdraw from Vault
-        IEnergyVault(energyVault).withdrawTRGY(msg.sender, buyOrders[buyOrders.length - 1].price);
+        IEnergyVault(energyVault).withdrawTRGY(
+            msg.sender,
+            buyOrders[buyOrders.length - 1].price
+        );
+        // Deduct from the pool
+        IEnergyVault(energyVault).deductTRGYPool(buyOrders[buyOrders.length - 1].price, msg.sender);
 
         // Remove the last element
         buyOrders.pop();
@@ -170,17 +229,19 @@ contract OrderBook is
 
         require(buyIndex < sellOrders.length, "Invalid index");
         require(buyIndex >= 0, "Invalid index");
-        
-        transactions.push(Transaction(
-              sellOrders[sellIndex].energyAmount,
-              sellOrders[sellIndex].price,
-              sellOrders[sellIndex].seller,
-              buyOrders[buyIndex].buyer,
-              buyOrders[buyIndex].recipientMeter,
-              maker,
-              timestamp,
-              "pending"
-        ));
+
+        transactions.push(
+            Transaction(
+                sellOrders[sellIndex].energyAmount,
+                sellOrders[sellIndex].price,
+                sellOrders[sellIndex].seller,
+                buyOrders[buyIndex].buyer,
+                buyOrders[buyIndex].recipientMeter,
+                maker,
+                timestamp,
+                "pending"
+            )
+        );
 
         transactionCount = transactions.length;
         // Destroy orders
@@ -194,51 +255,71 @@ contract OrderBook is
         }
 
         emit Trade(
-           sellOrders[sellOrders.length - 1].seller,
-           buyOrders[buyOrders.length - 1].buyer,
-           sellOrders[sellOrders.length - 1].price,
-           sellOrders[sellOrders.length - 1].energyAmount,
-           buyOrders[buyOrders.length - 1].recipientMeter,
-           transactions.length - 1
+            sellOrders[sellOrders.length - 1].seller,
+            buyOrders[buyOrders.length - 1].buyer,
+            sellOrders[sellOrders.length - 1].price - fee,
+            sellOrders[sellOrders.length - 1].energyAmount,
+            buyOrders[buyOrders.length - 1].recipientMeter,
+            transactions.length - 1
         );
         // Remove the last element
         sellOrders.pop();
         buyOrders.pop();
     }
 
-
-
-    function confirmTransaction(
-        uint256 index
-    ) external nonReentrant isPaused {
-          // Withdraw from Vault
-        IEnergyVault(energyVault).withdrawTRGY(transactions[index].seller, transactions[index].price);
+    function confirmTransaction(uint256 index) external nonReentrant isPaused {
+        // Deduct fee
+        IEnergyVault(energyVault).withdrawTRGY(treasury, fee);
+        // Withdraw from Vault
+        IEnergyVault(energyVault).withdrawTRGY(
+            transactions[index].seller,
+            transactions[index].price - fee
+        );
         transactions[index].status = "confirmed";
 
         IEnergyVault(energyVault).addWATTUserBalance(
             msg.sender,
             transactions[index].energyAmount
         );
+
+        // Deduct from the pool
         IEnergyVault(energyVault).deductWATTPool(
             transactions[index].energyAmount,
             msg.sender
         );
+        IEnergyVault(energyVault).deductTRGYPool(transactions[index].price - fee, transactions[index].buyer);
+
 
         // Increase trading Volume
-        ITRGYVault(energyVault).increaseTRGYTradingVol(transactions[index].price);
-        IEnergyVault(energyVault).increaseWATTTradingVolume(transactions[index].energyAmount);
+        ITRGYVault(energyVault).increaseTRGYTradingVol(
+            transactions[index].price - fee
+        );
+
+        IEnergyVault(energyVault).increaseWATTTradingVolume(
+            transactions[index].energyAmount
+        );
+
         emit TradeConfimed(
-           transactions[index].seller,
-           transactions[index].buyer,
-           transactions[index].price,
-           transactions[index].energyAmount,
-           transactions[index].recipientMeter
+            transactions[index].seller,
+            transactions[index].buyer,
+            transactions[index].price - fee,
+            transactions[index].energyAmount,
+            transactions[index].recipientMeter
         );
     }
 
     function addPriceOracle(address _oracle) external onlyOwner isPaused {
         require(_oracle != address(0), "address cannot be a zero address");
         PriceOracle = _oracle;
+    }
+
+    function setTreasury(address _treasury) external onlyOwner isPaused {
+        require(_treasury != address(0), "address cannot be a zero address");
+        treasury = _treasury;
+    }
+
+    function setFee(uint256 _fee) external onlyOwner isPaused {
+        fee = _fee;
     }
 
     function pauseBook() external nonReentrant onlyOwner {
@@ -248,5 +329,4 @@ contract OrderBook is
     function unPauseBook() external nonReentrant onlyOwner {
         paused = false;
     }
-
 }
