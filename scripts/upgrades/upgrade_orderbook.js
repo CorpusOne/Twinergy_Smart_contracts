@@ -1,7 +1,7 @@
 const { ethers, upgrades } = require("hardhat");
 
 // Current Address of the OrderBook
-const currentOrderBookAddress = "0x12c7BEF2b119a576f04B9332aFD91Ad9cE5e3f67";
+const currentOrderBookAddress = "0x6777fA0596923A751D86d87CD46cA8EE4e364049";
 
 async function main() {
   const upgradedOrderBook = await ethers.getContractFactory("OrderBook");

@@ -8,29 +8,30 @@ import "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol";
 
 import "./interfaces/IOrderBook.sol";
 import "./interfaces/IEnergyVault.sol";
-import "./oracles/interfaces/IPriceOracle.sol";
 import "./interfaces/ITRGYVault.sol";
+import "./libraries/UUID.sol";
 
 contract OrderBook is
     Initializable,
     IOrderBook,
     ReentrancyGuardUpgradeable,
+    UUID,
     OwnableUpgradeable
 {
     bool public paused;
     address public energyVault;
     address public TRGY;
 
-    address PriceOracle;
     struct BuyOrder {
         uint256 energyAmount;
         address recipientMeter;
         uint256 price;
         address buyer;
         string timestamp;
-        bool parfill;
+        bool partFill;
     }
     BuyOrder[] public buyOrders;
+    BuyOrder[] partfillBuyOrders;
 
     struct SellOrder {
         uint256 energyAmount;
@@ -41,6 +42,7 @@ contract OrderBook is
     SellOrder[] public sellOrders;
 
     struct Transaction {
+        string id;
         uint256 energyAmount;
         uint256 price;
         address seller;
@@ -70,6 +72,7 @@ contract OrderBook is
     );
 
     event Trade(
+        string id,
         address indexed seller,
         address indexed buyer,
         uint256 price,
@@ -79,6 +82,7 @@ contract OrderBook is
     );
 
     event TradeConfimed(
+        string id,
         address indexed seller,
         address indexed buyer,
         uint256 price,
@@ -92,6 +96,7 @@ contract OrderBook is
     uint256 public transactionCount;
     uint256 public fee;
     address public treasury;
+    uint256 public spread;
 
     // Initialize
     function init(address _energyVault, address _TRGY) external initializer {
@@ -210,112 +215,276 @@ contract OrderBook is
             buyOrders[buyOrders.length - 1].price
         );
         // Deduct from the pool
-        IEnergyVault(energyVault).deductTRGYPool(buyOrders[buyOrders.length - 1].price, msg.sender);
+        IEnergyVault(energyVault).deductTRGYPool(
+            buyOrders[buyOrders.length - 1].price,
+            msg.sender
+        );
 
         // Remove the last element
         buyOrders.pop();
         buyOrderCount -= 1;
     }
 
-    // Buy energy
-    function buyEnergy(
-        uint256 sellIndex,
-        uint256 buyIndex,
-        string memory maker,
-        string memory timestamp
-    ) public nonReentrant isPaused {
-        require(sellIndex < sellOrders.length, "Invalid index");
-        require(sellIndex >= 0, "Invalid index");
+    // Match orders
+    function matchOrder(string memory maker) public nonReentrant isPaused {        
+        for (uint256 i = 0; i < buyOrders.length - 1; i++) {
+            for (uint256 j = 0; j < sellOrders.length - 1; j++) {
+                if (buyOrders[i].partFill == false) {
+                    uint256 priceDiff = sellOrders[j].price -
+                        buyOrders[i].price;
+                    bytes16 id = generateUUID();
+                    if (
+                        sellOrders[j].energyAmount ==
+                        buyOrders[i].energyAmount &&
+                        priceDiff <= spread
+                    ) {
+                        transactions.push(
+                            Transaction(
+                                string(abi.encodePacked(id)),
+                                sellOrders[j].energyAmount,
+                                buyOrders[i].price,
+                                sellOrders[j].seller,
+                                buyOrders[i].buyer,
+                                buyOrders[i].recipientMeter,
+                                maker,
+                                string(abi.encodePacked(block.timestamp)),
+                                "pending"
+                            )
+                        );
 
-        require(buyIndex < sellOrders.length, "Invalid index");
-        require(buyIndex >= 0, "Invalid index");
+                        // Deduct remainders
+                        if (priceDiff > 0) {
+                            IEnergyVault(energyVault).withdrawTRGY(
+                                treasury,
+                                priceDiff
+                            );
+                        }
+                        transactionCount = transactions.length;
+                        // Destroy orders
+                        // Shift elements to the left starting from the index to be removed
+                        for (uint256 s = j; s < sellOrders.length - 1; s++) {
+                            sellOrders[s] = sellOrders[s + 1];
+                        }
 
-        transactions.push(
-            Transaction(
-                sellOrders[sellIndex].energyAmount,
-                sellOrders[sellIndex].price,
-                sellOrders[sellIndex].seller,
-                buyOrders[buyIndex].buyer,
-                buyOrders[buyIndex].recipientMeter,
-                maker,
-                timestamp,
-                "pending"
-            )
-        );
+                        for (uint256 b = i; b < buyOrders.length - 1; b++) {
+                            buyOrders[b] = buyOrders[b + 1];
+                        }
 
-        transactionCount = transactions.length;
-        // Destroy orders
-        // Shift elements to the left starting from the index to be removed
-        for (uint256 i = sellIndex; i < sellOrders.length - 1; i++) {
-            sellOrders[i] = sellOrders[i + 1];
+                        emit Trade(
+                            string(abi.encodePacked(id)),
+                            sellOrders[sellOrders.length - 1].seller,
+                            buyOrders[buyOrders.length - 1].buyer,
+                            buyOrders[buyOrders.length - 1].price,
+                            sellOrders[sellOrders.length - 1].energyAmount,
+                            buyOrders[buyOrders.length - 1].recipientMeter,
+                            transactions.length - 1
+                        );
+                        // Remove the last element
+                        sellOrders.pop();
+                        buyOrders.pop();
+                        buyOrderCount -= 1;
+                        sellOrderCount -= 1;
+                    }
+                }
+            }
         }
-
-        for (uint256 i = buyIndex; i < buyOrders.length - 1; i++) {
-            buyOrders[i] = buyOrders[i + 1];
-        }
-
-        emit Trade(
-            sellOrders[sellOrders.length - 1].seller,
-            buyOrders[buyOrders.length - 1].buyer,
-            sellOrders[sellOrders.length - 1].price - fee,
-            sellOrders[sellOrders.length - 1].energyAmount,
-            buyOrders[buyOrders.length - 1].recipientMeter,
-            transactions.length - 1
-        );
-        // Remove the last element
-        sellOrders.pop();
-        buyOrders.pop();
     }
 
-    function confirmTransaction(uint256 index) external nonReentrant isPaused {
-        // Deduct fee
-        IEnergyVault(energyVault).withdrawTRGY(treasury, fee);
+    function partFill() public {
+        // Copy part-fill orders to the new array
+        for (uint256 i = 0; i < buyOrders.length; i++) {
+            if (buyOrders[i].partFill == true) {
+                partfillBuyOrders.push(
+                    BuyOrder(
+                        buyOrders[i].energyAmount,
+                        buyOrders[i].recipientMeter,
+                        buyOrders[i].price,
+                        buyOrders[i].buyer,
+                        buyOrders[i].timestamp,
+                        buyOrders[i].partFill
+                    )
+                );
+            }
+        }
+
+        while (partfillBuyOrders.length > 0 && sellOrders.length > 0) {
+            BuyOrder memory buyOrder = partfillBuyOrders[0]; // Get the first buy order
+            SellOrder memory sellOrder = sellOrders[0]; // Get the first sell order
+            uint256 price = sellOrder.price / sellOrder.energyAmount;
+            if (sellOrder.energyAmount <= buyOrder.energyAmount) {
+                // If sell order energyAmount is less than or equal to buy order energyAmount
+                uint256 actualPrice = sellOrder.energyAmount * price; // Calculate the transaction price
+                bytes16 id = generateUUID();
+                transactions.push(
+                    Transaction(
+                        string(abi.encodePacked(id)),
+                        sellOrder.energyAmount,
+                        actualPrice,
+                        sellOrder.seller,
+                        buyOrder.buyer,
+                        buyOrder.recipientMeter,
+                        "buy",
+                        string(abi.encodePacked(block.timestamp)),
+                        "pending"
+                    )
+                );
+
+                buyOrder.price -= actualPrice; // Update the remaining buy order price
+                buyOrder.energyAmount -= sellOrder.energyAmount; // Update the remaining buy order energyAmount
+
+                if (buyOrder.energyAmount == 0) {
+                    if (buyOrder.price > 0) {
+                        IEnergyVault(energyVault).withdrawTRGY(
+                            treasury,
+                            buyOrder.price
+                        );
+                    }
+                    partfillBuyOrders.pop(); // Remove the fully matched buy order from the list
+                    buyOrderCount -= 1;
+                }
+
+                sellOrder.energyAmount = 0; // Mark the sell order as fully matched
+
+                if (sellOrder.energyAmount == 0) {
+                    if (sellOrder.price > 0) {
+                        IEnergyVault(energyVault).withdrawTRGY(
+                            treasury,
+                            sellOrder.price
+                        );
+                    }
+                    sellOrders.pop(); // Remove the fully matched sell order from the list
+                    sellOrderCount -= 1;
+                }
+
+                emit Trade(
+                    string(abi.encodePacked(id)),
+                    sellOrder.seller,
+                    buyOrder.buyer,
+                    actualPrice,
+                    sellOrder.energyAmount,
+                    buyOrder.recipientMeter,
+                    transactions.length - 1
+                );
+            } else {
+                // If sell order energyAmount is greater than buy order energyAmount
+                uint256 actualPrice = buyOrder.energyAmount * price; // Calculate the transaction price
+                bytes16 id = generateUUID();
+                transactions.push(
+                    Transaction(
+                        string(abi.encodePacked(id)),
+                        buyOrder.energyAmount,
+                        actualPrice,
+                        sellOrder.seller,
+                        buyOrder.buyer,
+                        buyOrder.recipientMeter,
+                        "sell",
+                        string(abi.encodePacked(block.timestamp)),
+                        "pending"
+                    )
+                );
+
+                sellOrder.price -= actualPrice; // Update the remaining sell order price
+                sellOrder.energyAmount -= buyOrder.energyAmount; // Update the remaining sell order energyAmount
+
+                if (sellOrder.energyAmount == 0) {
+                    if (sellOrder.price > 0) {
+                        IEnergyVault(energyVault).withdrawTRGY(
+                            treasury,
+                            sellOrder.price
+                        );
+                    }
+                    sellOrders.pop(); // Remove the fully matched sell order from the list
+                    sellOrderCount -= 1;
+                }
+
+                buyOrder.energyAmount = 0; // Mark the buy order as fully matched
+
+                if (buyOrder.energyAmount == 0) {
+                    if (buyOrder.price > 0) {
+                        IEnergyVault(energyVault).withdrawTRGY(
+                            treasury,
+                            buyOrder.price
+                        );
+                    }
+                    partfillBuyOrders.pop(); // Remove the fully matched buy order from the list
+                    buyOrderCount -= 1;
+                }
+
+                emit Trade(
+                    string(abi.encodePacked(id)),
+                    sellOrder.seller,
+                    buyOrder.buyer,
+                    actualPrice,
+                    buyOrder.energyAmount,
+                    buyOrder.recipientMeter,
+                    transactions.length - 1
+                );
+            }
+        }
+    }
+
+    function confirmTransaction(
+        string memory transactionId
+    ) external nonReentrant isPaused {
+        // Filter out transaction
+        Transaction memory filteredTransaction;
+        for (uint i = 0; i < transactions.length; i++) {
+            if (
+                keccak256(abi.encodePacked(transactions[i].id)) ==
+                keccak256(abi.encodePacked(transactionId))
+            ) {
+                filteredTransaction = transactions[i];
+            }
+        }
+
         // Withdraw from Vault
         IEnergyVault(energyVault).withdrawTRGY(
-            transactions[index].seller,
-            transactions[index].price - fee
+            filteredTransaction.seller,
+            filteredTransaction.price - fee
         );
-        transactions[index].status = "confirmed";
+        filteredTransaction.status = "confirmed";
 
         IEnergyVault(energyVault).addWATTUserBalance(
             msg.sender,
-            transactions[index].energyAmount
+            filteredTransaction.energyAmount
         );
 
         // Deduct from the pool
         IEnergyVault(energyVault).deductWATTPool(
-            transactions[index].energyAmount,
+            filteredTransaction.energyAmount,
             msg.sender
         );
-        IEnergyVault(energyVault).deductTRGYPool(transactions[index].price - fee, transactions[index].buyer);
-
+        IEnergyVault(energyVault).deductTRGYPool(
+            filteredTransaction.price - fee,
+            filteredTransaction.buyer
+        );
 
         // Increase trading Volume
         ITRGYVault(energyVault).increaseTRGYTradingVol(
-            transactions[index].price - fee
+            filteredTransaction.price - fee
         );
 
         IEnergyVault(energyVault).increaseWATTTradingVolume(
-            transactions[index].energyAmount
+            filteredTransaction.energyAmount
         );
 
         emit TradeConfimed(
-            transactions[index].seller,
-            transactions[index].buyer,
-            transactions[index].price - fee,
-            transactions[index].energyAmount,
-            transactions[index].recipientMeter
+            filteredTransaction.id,
+            filteredTransaction.seller,
+            filteredTransaction.buyer,
+            filteredTransaction.price - fee,
+            filteredTransaction.energyAmount,
+            filteredTransaction.recipientMeter
         );
-    }
-
-    function addPriceOracle(address _oracle) external onlyOwner isPaused {
-        require(_oracle != address(0), "address cannot be a zero address");
-        PriceOracle = _oracle;
     }
 
     function setTreasury(address _treasury) external onlyOwner isPaused {
         require(_treasury != address(0), "address cannot be a zero address");
         treasury = _treasury;
+    }
+
+    function setSpread(uint256 _spread) external onlyOwner isPaused {
+        spread = _spread;
     }
 
     function setFee(uint256 _fee) external onlyOwner isPaused {
