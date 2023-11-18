@@ -226,7 +226,7 @@ contract OrderBook is
     }
 
     // Match orders
-    function matchOrder(string memory maker) public nonReentrant isPaused {        
+    function matchOrder(string memory maker) public nonReentrant isPaused {
         for (uint256 i = 0; i < buyOrders.length - 1; i++) {
             for (uint256 j = 0; j < sellOrders.length - 1; j++) {
                 if (buyOrders[i].partFill == false) {
@@ -242,7 +242,7 @@ contract OrderBook is
                             Transaction(
                                 string(abi.encodePacked(id)),
                                 sellOrders[j].energyAmount,
-                                buyOrders[i].price,
+                                buyOrders[i].price - fee,
                                 sellOrders[j].seller,
                                 buyOrders[i].buyer,
                                 buyOrders[i].recipientMeter,
@@ -252,13 +252,9 @@ contract OrderBook is
                             )
                         );
 
-                        // Deduct remainders
-                        if (priceDiff > 0) {
-                            IEnergyVault(energyVault).withdrawTRGY(
-                                treasury,
-                                priceDiff
-                            );
-                        }
+                        // Deduct fee
+                        IEnergyVault(energyVault).withdrawTRGY(treasury, fee);
+
                         transactionCount = transactions.length;
                         // Destroy orders
                         // Shift elements to the left starting from the index to be removed
@@ -274,7 +270,7 @@ contract OrderBook is
                             string(abi.encodePacked(id)),
                             sellOrders[sellOrders.length - 1].seller,
                             buyOrders[buyOrders.length - 1].buyer,
-                            buyOrders[buyOrders.length - 1].price,
+                            buyOrders[buyOrders.length - 1].price - fee,
                             sellOrders[sellOrders.length - 1].energyAmount,
                             buyOrders[buyOrders.length - 1].recipientMeter,
                             transactions.length - 1
@@ -319,7 +315,7 @@ contract OrderBook is
                     Transaction(
                         string(abi.encodePacked(id)),
                         sellOrder.energyAmount,
-                        actualPrice,
+                        actualPrice - fee,
                         sellOrder.seller,
                         buyOrder.buyer,
                         buyOrder.recipientMeter,
@@ -332,10 +328,14 @@ contract OrderBook is
                 buyOrder.price -= actualPrice; // Update the remaining buy order price
                 buyOrder.energyAmount -= sellOrder.energyAmount; // Update the remaining buy order energyAmount
 
+                // Deduct fee
+                IEnergyVault(energyVault).withdrawTRGY(treasury, fee);
+
+                // Return excess
                 if (buyOrder.energyAmount == 0) {
                     if (buyOrder.price > 0) {
                         IEnergyVault(energyVault).withdrawTRGY(
-                            treasury,
+                            buyOrder.buyer,
                             buyOrder.price
                         );
                     }
@@ -346,12 +346,6 @@ contract OrderBook is
                 sellOrder.energyAmount = 0; // Mark the sell order as fully matched
 
                 if (sellOrder.energyAmount == 0) {
-                    if (sellOrder.price > 0) {
-                        IEnergyVault(energyVault).withdrawTRGY(
-                            treasury,
-                            sellOrder.price
-                        );
-                    }
                     sellOrders.pop(); // Remove the fully matched sell order from the list
                     sellOrderCount -= 1;
                 }
@@ -360,7 +354,7 @@ contract OrderBook is
                     string(abi.encodePacked(id)),
                     sellOrder.seller,
                     buyOrder.buyer,
-                    actualPrice,
+                    actualPrice - fee,
                     sellOrder.energyAmount,
                     buyOrder.recipientMeter,
                     transactions.length - 1
@@ -373,7 +367,7 @@ contract OrderBook is
                     Transaction(
                         string(abi.encodePacked(id)),
                         buyOrder.energyAmount,
-                        actualPrice,
+                        actualPrice - fee,
                         sellOrder.seller,
                         buyOrder.buyer,
                         buyOrder.recipientMeter,
@@ -386,26 +380,16 @@ contract OrderBook is
                 sellOrder.price -= actualPrice; // Update the remaining sell order price
                 sellOrder.energyAmount -= buyOrder.energyAmount; // Update the remaining sell order energyAmount
 
+                // Deduct fee
+                IEnergyVault(energyVault).withdrawTRGY(treasury, fee);
+
                 if (sellOrder.energyAmount == 0) {
-                    if (sellOrder.price > 0) {
-                        IEnergyVault(energyVault).withdrawTRGY(
-                            treasury,
-                            sellOrder.price
-                        );
-                    }
                     sellOrders.pop(); // Remove the fully matched sell order from the list
                     sellOrderCount -= 1;
                 }
 
                 buyOrder.energyAmount = 0; // Mark the buy order as fully matched
-
                 if (buyOrder.energyAmount == 0) {
-                    if (buyOrder.price > 0) {
-                        IEnergyVault(energyVault).withdrawTRGY(
-                            treasury,
-                            buyOrder.price
-                        );
-                    }
                     partfillBuyOrders.pop(); // Remove the fully matched buy order from the list
                     buyOrderCount -= 1;
                 }
@@ -414,7 +398,7 @@ contract OrderBook is
                     string(abi.encodePacked(id)),
                     sellOrder.seller,
                     buyOrder.buyer,
-                    actualPrice,
+                    actualPrice - fee,
                     buyOrder.energyAmount,
                     buyOrder.recipientMeter,
                     transactions.length - 1
