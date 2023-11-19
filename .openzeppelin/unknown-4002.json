@@ -32083,6 +32083,694 @@
           }
         }
       }
+    },
+    "54a80d9d293a9ee97e3410080c874dc4e59099a641207b971cdee9305abd3799": {
+      "address": "0xBC84778EB342D45b8950b0181B8D515afFa1478B",
+      "txHash": "0xfe6115fa3a824caa40ea8af3ec28ed0889193a1e7fd8ff6770a24938b05d12b9",
+      "layout": {
+        "solcVersion": "0.8.9",
+        "storage": [
+          {
+            "label": "_initialized",
+            "offset": 0,
+            "slot": "0",
+            "type": "t_uint8",
+            "contract": "Initializable",
+            "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:63",
+            "retypedFrom": "bool"
+          },
+          {
+            "label": "_initializing",
+            "offset": 1,
+            "slot": "0",
+            "type": "t_bool",
+            "contract": "Initializable",
+            "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:68"
+          },
+          {
+            "label": "_status",
+            "offset": 0,
+            "slot": "1",
+            "type": "t_uint256",
+            "contract": "ReentrancyGuardUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/security/ReentrancyGuardUpgradeable.sol:38"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "2",
+            "type": "t_array(t_uint256)49_storage",
+            "contract": "ReentrancyGuardUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/security/ReentrancyGuardUpgradeable.sol:88"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "51",
+            "type": "t_array(t_uint256)50_storage",
+            "contract": "ContextUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/utils/ContextUpgradeable.sol:36"
+          },
+          {
+            "label": "_owner",
+            "offset": 0,
+            "slot": "101",
+            "type": "t_address",
+            "contract": "OwnableUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:22"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "102",
+            "type": "t_array(t_uint256)49_storage",
+            "contract": "OwnableUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:94"
+          },
+          {
+            "label": "paused",
+            "offset": 0,
+            "slot": "151",
+            "type": "t_bool",
+            "contract": "OrderBook",
+            "src": "contracts/OrderBook.sol:21"
+          },
+          {
+            "label": "energyVault",
+            "offset": 1,
+            "slot": "151",
+            "type": "t_address",
+            "contract": "OrderBook",
+            "src": "contracts/OrderBook.sol:22"
+          },
+          {
+            "label": "TRGY",
+            "offset": 0,
+            "slot": "152",
+            "type": "t_address",
+            "contract": "OrderBook",
+            "src": "contracts/OrderBook.sol:23"
+          },
+          {
+            "label": "buyOrders",
+            "offset": 0,
+            "slot": "153",
+            "type": "t_array(t_struct(BuyOrder)873_storage)dyn_storage",
+            "contract": "OrderBook",
+            "src": "contracts/OrderBook.sol:33"
+          },
+          {
+            "label": "partfillBuyOrders",
+            "offset": 0,
+            "slot": "154",
+            "type": "t_array(t_struct(BuyOrder)873_storage)dyn_storage",
+            "contract": "OrderBook",
+            "src": "contracts/OrderBook.sol:34"
+          },
+          {
+            "label": "sellOrders",
+            "offset": 0,
+            "slot": "155",
+            "type": "t_array(t_struct(SellOrder)890_storage)dyn_storage",
+            "contract": "OrderBook",
+            "src": "contracts/OrderBook.sol:42"
+          },
+          {
+            "label": "transactions",
+            "offset": 0,
+            "slot": "156",
+            "type": "t_array(t_struct(Transaction)913_storage)dyn_storage",
+            "contract": "OrderBook",
+            "src": "contracts/OrderBook.sol:55"
+          },
+          {
+            "label": "sellOrderCount",
+            "offset": 0,
+            "slot": "157",
+            "type": "t_uint256",
+            "contract": "OrderBook",
+            "src": "contracts/OrderBook.sol:94"
+          },
+          {
+            "label": "buyOrderCount",
+            "offset": 0,
+            "slot": "158",
+            "type": "t_uint256",
+            "contract": "OrderBook",
+            "src": "contracts/OrderBook.sol:95"
+          },
+          {
+            "label": "transactionCount",
+            "offset": 0,
+            "slot": "159",
+            "type": "t_uint256",
+            "contract": "OrderBook",
+            "src": "contracts/OrderBook.sol:96"
+          },
+          {
+            "label": "fee",
+            "offset": 0,
+            "slot": "160",
+            "type": "t_uint256",
+            "contract": "OrderBook",
+            "src": "contracts/OrderBook.sol:97"
+          },
+          {
+            "label": "treasury",
+            "offset": 0,
+            "slot": "161",
+            "type": "t_address",
+            "contract": "OrderBook",
+            "src": "contracts/OrderBook.sol:98"
+          },
+          {
+            "label": "spread",
+            "offset": 0,
+            "slot": "162",
+            "type": "t_uint256",
+            "contract": "OrderBook",
+            "src": "contracts/OrderBook.sol:99"
+          }
+        ],
+        "types": {
+          "t_address": {
+            "label": "address",
+            "numberOfBytes": "20"
+          },
+          "t_array(t_struct(BuyOrder)873_storage)dyn_storage": {
+            "label": "struct OrderBook.BuyOrder[]",
+            "numberOfBytes": "32"
+          },
+          "t_array(t_struct(SellOrder)890_storage)dyn_storage": {
+            "label": "struct OrderBook.SellOrder[]",
+            "numberOfBytes": "32"
+          },
+          "t_array(t_struct(Transaction)913_storage)dyn_storage": {
+            "label": "struct OrderBook.Transaction[]",
+            "numberOfBytes": "32"
+          },
+          "t_array(t_uint256)49_storage": {
+            "label": "uint256[49]",
+            "numberOfBytes": "1568"
+          },
+          "t_array(t_uint256)50_storage": {
+            "label": "uint256[50]",
+            "numberOfBytes": "1600"
+          },
+          "t_bool": {
+            "label": "bool",
+            "numberOfBytes": "1"
+          },
+          "t_string_storage": {
+            "label": "string",
+            "numberOfBytes": "32"
+          },
+          "t_struct(BuyOrder)873_storage": {
+            "label": "struct OrderBook.BuyOrder",
+            "members": [
+              {
+                "label": "energyAmount",
+                "type": "t_uint256",
+                "offset": 0,
+                "slot": "0"
+              },
+              {
+                "label": "recipientMeter",
+                "type": "t_address",
+                "offset": 0,
+                "slot": "1"
+              },
+              {
+                "label": "price",
+                "type": "t_uint256",
+                "offset": 0,
+                "slot": "2"
+              },
+              {
+                "label": "buyer",
+                "type": "t_address",
+                "offset": 0,
+                "slot": "3"
+              },
+              {
+                "label": "timestamp",
+                "type": "t_string_storage",
+                "offset": 0,
+                "slot": "4"
+              },
+              {
+                "label": "partFill",
+                "type": "t_bool",
+                "offset": 0,
+                "slot": "5"
+              }
+            ],
+            "numberOfBytes": "192"
+          },
+          "t_struct(SellOrder)890_storage": {
+            "label": "struct OrderBook.SellOrder",
+            "members": [
+              {
+                "label": "energyAmount",
+                "type": "t_uint256",
+                "offset": 0,
+                "slot": "0"
+              },
+              {
+                "label": "price",
+                "type": "t_uint256",
+                "offset": 0,
+                "slot": "1"
+              },
+              {
+                "label": "seller",
+                "type": "t_address",
+                "offset": 0,
+                "slot": "2"
+              },
+              {
+                "label": "timestamp",
+                "type": "t_string_storage",
+                "offset": 0,
+                "slot": "3"
+              }
+            ],
+            "numberOfBytes": "128"
+          },
+          "t_struct(Transaction)913_storage": {
+            "label": "struct OrderBook.Transaction",
+            "members": [
+              {
+                "label": "id",
+                "type": "t_string_storage",
+                "offset": 0,
+                "slot": "0"
+              },
+              {
+                "label": "energyAmount",
+                "type": "t_uint256",
+                "offset": 0,
+                "slot": "1"
+              },
+              {
+                "label": "price",
+                "type": "t_uint256",
+                "offset": 0,
+                "slot": "2"
+              },
+              {
+                "label": "seller",
+                "type": "t_address",
+                "offset": 0,
+                "slot": "3"
+              },
+              {
+                "label": "buyer",
+                "type": "t_address",
+                "offset": 0,
+                "slot": "4"
+              },
+              {
+                "label": "recipientMeter",
+                "type": "t_address",
+                "offset": 0,
+                "slot": "5"
+              },
+              {
+                "label": "maker",
+                "type": "t_string_storage",
+                "offset": 0,
+                "slot": "6"
+              },
+              {
+                "label": "timestamp",
+                "type": "t_string_storage",
+                "offset": 0,
+                "slot": "7"
+              },
+              {
+                "label": "status",
+                "type": "t_string_storage",
+                "offset": 0,
+                "slot": "8"
+              }
+            ],
+            "numberOfBytes": "288"
+          },
+          "t_uint256": {
+            "label": "uint256",
+            "numberOfBytes": "32"
+          },
+          "t_uint8": {
+            "label": "uint8",
+            "numberOfBytes": "1"
+          }
+        }
+      }
+    },
+    "488a96726f5b8d67aaaa905376f4f1c57cfcd79254945ec92ed759d1709d272a": {
+      "address": "0x4Deae599d62Dc9d10d0Bf908B7415595ac437e36",
+      "txHash": "0x03dbbe80a521c551b82edb4ba9a337cfe8ba2c925b3a881e06c02353d13b1e07",
+      "layout": {
+        "solcVersion": "0.8.9",
+        "storage": [
+          {
+            "label": "_initialized",
+            "offset": 0,
+            "slot": "0",
+            "type": "t_uint8",
+            "contract": "Initializable",
+            "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:63",
+            "retypedFrom": "bool"
+          },
+          {
+            "label": "_initializing",
+            "offset": 1,
+            "slot": "0",
+            "type": "t_bool",
+            "contract": "Initializable",
+            "src": "@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol:68"
+          },
+          {
+            "label": "_status",
+            "offset": 0,
+            "slot": "1",
+            "type": "t_uint256",
+            "contract": "ReentrancyGuardUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/security/ReentrancyGuardUpgradeable.sol:38"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "2",
+            "type": "t_array(t_uint256)49_storage",
+            "contract": "ReentrancyGuardUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/security/ReentrancyGuardUpgradeable.sol:88"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "51",
+            "type": "t_array(t_uint256)50_storage",
+            "contract": "ContextUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/utils/ContextUpgradeable.sol:36"
+          },
+          {
+            "label": "_owner",
+            "offset": 0,
+            "slot": "101",
+            "type": "t_address",
+            "contract": "OwnableUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:22"
+          },
+          {
+            "label": "__gap",
+            "offset": 0,
+            "slot": "102",
+            "type": "t_array(t_uint256)49_storage",
+            "contract": "OwnableUpgradeable",
+            "src": "@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol:94"
+          },
+          {
+            "label": "paused",
+            "offset": 0,
+            "slot": "151",
+            "type": "t_bool",
+            "contract": "OrderBook",
+            "src": "contracts/OrderBook.sol:21"
+          },
+          {
+            "label": "energyVault",
+            "offset": 1,
+            "slot": "151",
+            "type": "t_address",
+            "contract": "OrderBook",
+            "src": "contracts/OrderBook.sol:22"
+          },
+          {
+            "label": "TRGY",
+            "offset": 0,
+            "slot": "152",
+            "type": "t_address",
+            "contract": "OrderBook",
+            "src": "contracts/OrderBook.sol:23"
+          },
+          {
+            "label": "buyOrders",
+            "offset": 0,
+            "slot": "153",
+            "type": "t_array(t_struct(BuyOrder)873_storage)dyn_storage",
+            "contract": "OrderBook",
+            "src": "contracts/OrderBook.sol:33"
+          },
+          {
+            "label": "partfillBuyOrders",
+            "offset": 0,
+            "slot": "154",
+            "type": "t_array(t_struct(BuyOrder)873_storage)dyn_storage",
+            "contract": "OrderBook",
+            "src": "contracts/OrderBook.sol:34"
+          },
+          {
+            "label": "sellOrders",
+            "offset": 0,
+            "slot": "155",
+            "type": "t_array(t_struct(SellOrder)890_storage)dyn_storage",
+            "contract": "OrderBook",
+            "src": "contracts/OrderBook.sol:42"
+          },
+          {
+            "label": "transactions",
+            "offset": 0,
+            "slot": "156",
+            "type": "t_array(t_struct(Transaction)913_storage)dyn_storage",
+            "contract": "OrderBook",
+            "src": "contracts/OrderBook.sol:55"
+          },
+          {
+            "label": "sellOrderCount",
+            "offset": 0,
+            "slot": "157",
+            "type": "t_uint256",
+            "contract": "OrderBook",
+            "src": "contracts/OrderBook.sol:94"
+          },
+          {
+            "label": "buyOrderCount",
+            "offset": 0,
+            "slot": "158",
+            "type": "t_uint256",
+            "contract": "OrderBook",
+            "src": "contracts/OrderBook.sol:95"
+          },
+          {
+            "label": "transactionCount",
+            "offset": 0,
+            "slot": "159",
+            "type": "t_uint256",
+            "contract": "OrderBook",
+            "src": "contracts/OrderBook.sol:96"
+          },
+          {
+            "label": "fee",
+            "offset": 0,
+            "slot": "160",
+            "type": "t_uint256",
+            "contract": "OrderBook",
+            "src": "contracts/OrderBook.sol:97"
+          },
+          {
+            "label": "treasury",
+            "offset": 0,
+            "slot": "161",
+            "type": "t_address",
+            "contract": "OrderBook",
+            "src": "contracts/OrderBook.sol:98"
+          },
+          {
+            "label": "spread",
+            "offset": 0,
+            "slot": "162",
+            "type": "t_uint256",
+            "contract": "OrderBook",
+            "src": "contracts/OrderBook.sol:99"
+          }
+        ],
+        "types": {
+          "t_address": {
+            "label": "address",
+            "numberOfBytes": "20"
+          },
+          "t_array(t_struct(BuyOrder)873_storage)dyn_storage": {
+            "label": "struct OrderBook.BuyOrder[]",
+            "numberOfBytes": "32"
+          },
+          "t_array(t_struct(SellOrder)890_storage)dyn_storage": {
+            "label": "struct OrderBook.SellOrder[]",
+            "numberOfBytes": "32"
+          },
+          "t_array(t_struct(Transaction)913_storage)dyn_storage": {
+            "label": "struct OrderBook.Transaction[]",
+            "numberOfBytes": "32"
+          },
+          "t_array(t_uint256)49_storage": {
+            "label": "uint256[49]",
+            "numberOfBytes": "1568"
+          },
+          "t_array(t_uint256)50_storage": {
+            "label": "uint256[50]",
+            "numberOfBytes": "1600"
+          },
+          "t_bool": {
+            "label": "bool",
+            "numberOfBytes": "1"
+          },
+          "t_string_storage": {
+            "label": "string",
+            "numberOfBytes": "32"
+          },
+          "t_struct(BuyOrder)873_storage": {
+            "label": "struct OrderBook.BuyOrder",
+            "members": [
+              {
+                "label": "energyAmount",
+                "type": "t_uint256",
+                "offset": 0,
+                "slot": "0"
+              },
+              {
+                "label": "recipientMeter",
+                "type": "t_address",
+                "offset": 0,
+                "slot": "1"
+              },
+              {
+                "label": "price",
+                "type": "t_uint256",
+                "offset": 0,
+                "slot": "2"
+              },
+              {
+                "label": "buyer",
+                "type": "t_address",
+                "offset": 0,
+                "slot": "3"
+              },
+              {
+                "label": "timestamp",
+                "type": "t_string_storage",
+                "offset": 0,
+                "slot": "4"
+              },
+              {
+                "label": "partFill",
+                "type": "t_bool",
+                "offset": 0,
+                "slot": "5"
+              }
+            ],
+            "numberOfBytes": "192"
+          },
+          "t_struct(SellOrder)890_storage": {
+            "label": "struct OrderBook.SellOrder",
+            "members": [
+              {
+                "label": "energyAmount",
+                "type": "t_uint256",
+                "offset": 0,
+                "slot": "0"
+              },
+              {
+                "label": "price",
+                "type": "t_uint256",
+                "offset": 0,
+                "slot": "1"
+              },
+              {
+                "label": "seller",
+                "type": "t_address",
+                "offset": 0,
+                "slot": "2"
+              },
+              {
+                "label": "timestamp",
+                "type": "t_string_storage",
+                "offset": 0,
+                "slot": "3"
+              }
+            ],
+            "numberOfBytes": "128"
+          },
+          "t_struct(Transaction)913_storage": {
+            "label": "struct OrderBook.Transaction",
+            "members": [
+              {
+                "label": "id",
+                "type": "t_string_storage",
+                "offset": 0,
+                "slot": "0"
+              },
+              {
+                "label": "energyAmount",
+                "type": "t_uint256",
+                "offset": 0,
+                "slot": "1"
+              },
+              {
+                "label": "price",
+                "type": "t_uint256",
+                "offset": 0,
+                "slot": "2"
+              },
+              {
+                "label": "seller",
+                "type": "t_address",
+                "offset": 0,
+                "slot": "3"
+              },
+              {
+                "label": "buyer",
+                "type": "t_address",
+                "offset": 0,
+                "slot": "4"
+              },
+              {
+                "label": "recipientMeter",
+                "type": "t_address",
+                "offset": 0,
+                "slot": "5"
+              },
+              {
+                "label": "maker",
+                "type": "t_string_storage",
+                "offset": 0,
+                "slot": "6"
+              },
+              {
+                "label": "timestamp",
+                "type": "t_string_storage",
+                "offset": 0,
+                "slot": "7"
+              },
+              {
+                "label": "status",
+                "type": "t_string_storage",
+                "offset": 0,
+                "slot": "8"
+              }
+            ],
+            "numberOfBytes": "288"
+          },
+          "t_uint256": {
+            "label": "uint256",
+            "numberOfBytes": "32"
+          },
+          "t_uint8": {
+            "label": "uint8",
+            "numberOfBytes": "1"
+          }
+        }
+      }
     }
   }
 }

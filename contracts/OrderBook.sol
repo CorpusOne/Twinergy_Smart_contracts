@@ -31,7 +31,7 @@ contract OrderBook is
         bool partFill;
     }
     BuyOrder[] public buyOrders;
-    BuyOrder[] partfillBuyOrders;
+    BuyOrder[] public partfillBuyOrders;
 
     struct SellOrder {
         uint256 energyAmount;
@@ -179,16 +179,29 @@ contract OrderBook is
         if (!buySuccess) revert();
 
         IEnergyVault(energyVault).addTRGYPool(price, msg.sender);
-        buyOrders.push(
-            BuyOrder(
-                _energyAmount,
-                _recipientMeter,
-                price,
-                msg.sender,
-                _timestamp,
-                _partfill
-            )
-        );
+        if (_partfill) {
+            partfillBuyOrders.push(
+                BuyOrder(
+                    _energyAmount,
+                    _recipientMeter,
+                    price,
+                    msg.sender,
+                    _timestamp,
+                    _partfill
+                )
+            );
+        } else {
+            buyOrders.push(
+                BuyOrder(
+                    _energyAmount,
+                    _recipientMeter,
+                    price,
+                    msg.sender,
+                    _timestamp,
+                    _partfill
+                )
+            );
+        }
         emit Buy(
             msg.sender,
             price,
@@ -287,22 +300,6 @@ contract OrderBook is
     }
 
     function partFill() public {
-        // Copy part-fill orders to the new array
-        for (uint256 i = 0; i < buyOrders.length; i++) {
-            if (buyOrders[i].partFill == true) {
-                partfillBuyOrders.push(
-                    BuyOrder(
-                        buyOrders[i].energyAmount,
-                        buyOrders[i].recipientMeter,
-                        buyOrders[i].price,
-                        buyOrders[i].buyer,
-                        buyOrders[i].timestamp,
-                        buyOrders[i].partFill
-                    )
-                );
-            }
-        }
-
         while (partfillBuyOrders.length > 0 && sellOrders.length > 0) {
             BuyOrder memory buyOrder = partfillBuyOrders[0]; // Get the first buy order
             SellOrder memory sellOrder = sellOrders[0]; // Get the first sell order
