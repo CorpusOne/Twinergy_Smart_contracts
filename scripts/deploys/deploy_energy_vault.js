@@ -38,9 +38,9 @@ async function main() {
   await vault.deployed();
 
   // Set TRGY address
-  await vault.setTRGY("0x1255b5f197b574Ba9783A08C4c0360DDC9bA4d0C")
+  await vault.setTRGY("0x4df7Dc34b4aF0CD7D04D25a5f0C8ea4cb6B31816")
   // Set TRG vault address
-  await vault.setTRGYVault("0x80e565c8B44DB95c52e5AA1c837EA68C5179fF7f")
+  await vault.setTRGYVault("0x5097221069c453B84ba83E11Df99e9d0Bf315016")
   // Set price Oracle
   // await vault.addPriceOracle("0xfE16f3b2eDEDc90809c03969E912687dB3681F03")
   // Set LEMPrice Oracle
@@ -53,3 +53,5 @@ async function main() {
 }
 
 main();
+
+// 0x5c6350B7857B4a60Bd0B7ADB04c2d2Cb808EaA09

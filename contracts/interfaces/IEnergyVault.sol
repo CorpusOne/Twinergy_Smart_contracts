@@ -14,7 +14,7 @@ interface IEnergyVault {
 
     function deductWATTUserBalance(address _user, uint256 _amount) external;
 
-    function withdrawTRGY(address _user, uint256 _amount) external;
+    function withdrawTRGY(address _user, address recipient, uint256 _amount) external;
     
     function increaseWATTTradingVolume(uint256 _amount) external;
 }

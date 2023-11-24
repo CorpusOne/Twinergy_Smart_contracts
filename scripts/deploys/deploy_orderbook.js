@@ -6,7 +6,7 @@ async function main() {
 
   const orderBook = await upgrades.deployProxy(
     OrderBook,
-    ["0x4c37E37606E86c2AFcC864B104cB623f4a747912", "0x1255b5f197b574Ba9783A08C4c0360DDC9bA4d0C"],
+    ["0x5c6350B7857B4a60Bd0B7ADB04c2d2Cb808EaA09", "0x4df7Dc34b4aF0CD7D04D25a5f0C8ea4cb6B31816"],
     {
       initializer: "init",
     }
@@ -21,6 +21,10 @@ async function main() {
   await orderBook.setSpread(ethers.utils.parseUnits(String(0.1), 18));
   // Set spread
   await orderBook.setFee(ethers.utils.parseUnits(String(0.3), 18));
+  console.log("completed");
 }
 
 main();
+
+
+// 0xb835495791Df9b4d65e0Ac129df905Fa82F37abc

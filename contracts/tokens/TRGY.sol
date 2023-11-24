@@ -1,112 +1,71 @@
-// SPDX-License-Identifier:MIT
+// SPDX-License-Identifier: MIT
 pragma solidity ^0.8.9;
 
 import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
-import "@openzeppelin/contracts/token/ERC20/ERC20.sol";
+import "@openzeppelin/contracts/access/Ownable.sol";
 import "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol";
 import "@openzeppelin/contracts/utils/Context.sol";
-import "@openzeppelin/contracts/access/Ownable.sol";
+
 import "./interfaces/ITRGY.sol";
 
+contract TRGY is Context, ITRGY, IERC20, Ownable, IERC20Metadata {
+    // address private vault;
 
-contract TRGY is Context, IERC20, ITRGY, Ownable, IERC20Metadata {
-    
     mapping(address => uint256) private _balances;
 
     mapping(address => mapping(address => uint256)) private _allowances;
 
     uint256 private _totalSupply;
 
+    address vault;
+
     string private _name;
     string private _symbol;
 
-     //Global mint
-    mapping(address => uint256) private globalMint;
-
-    //User mint
-    mapping(address => mapping(address => uint256)) private userMint;
-
-    address vault;
-  
-    constructor(){
+    constructor() {
         _name = "TRGY";
         _symbol = "TRGY";
+        _mint(msg.sender, 1);
     }
-
-
-
-    //  OnlyVault modifier
+   //  OnlyVault modifier
     modifier onlyVault {
       require(msg.sender == vault, "You do not have permission");
       _;
     }
-
-    // Events
-    event Mint(
-        address indexed _userAddress, 
-        uint256 _amount
-    );
-
-    event Burn(
-        address indexed _userAddress,
-        uint256 _amount
-    );
-
-    event AddVaultAddress(address _address);
-    
-   /**
+    /**
      * @dev these can only be called by the Vault contract
      */
     function mint(address _userAddress, uint256 _amount)
-        external
+        public
         override
         onlyVault
         returns (bool)
     {
-        
-
         _mint(_userAddress, _amount);
-
-        emit Mint(_userAddress, _amount);
-
         return true;
     }
 
     function burn(address _userAddress, uint256 _amount)
-        external
+        public
         override
-        onlyVault
         returns (bool)
     {
-      
         _burn(_userAddress, _amount);
-        emit Burn(_userAddress, _amount);
+
         return true;
     }
 
+   
     function addVaultAddress(address _address) external onlyOwner {
         require(_address != address(0), "address cannot be a zero address");
         vault = _address;
-        emit AddVaultAddress(_address);
     }
 
     function vaultAddress() public view returns (address) {
         return vault;
     }
 
-    /**
-     * @dev Returns the minted token value for a particular user
-     */
-    function getUserMintValue(address _address) public view returns (uint256) {
-        return userMint[_address][address(this)];
-    }
 
-    /**
-     * @dev Returns the total minted token value
-     */
-    function getGlobalMint() public view returns (uint256) {
-        return globalMint[address(this)];
-    }
 
     /**
      * @dev Returns the name of the token.
@@ -134,21 +93,21 @@ contract TRGY is Context, IERC20, ITRGY, Ownable, IERC20Metadata {
      *
      * NOTE: This information is only used for _display_ purposes: it in
      * no way affects any of the arithmetic of the contract, including
-     * {IERC20Upgradeable-balanceOf} and {IERC20Upgradeable-transfer}.
+     * {IERC20-balanceOf} and {IERC20-transfer}.
      */
     function decimals() public view virtual override returns (uint8) {
         return 18;
     }
 
     /**
-     * @dev See {IERC20Upgradeable-totalSupply}.
+     * @dev See {IERC20-totalSupply}.
      */
     function totalSupply() public view virtual override returns (uint256) {
         return _totalSupply;
     }
 
     /**
-     * @dev See {IERC20Upgradeable-balanceOf}.
+     * @dev See {IERC20-balanceOf}.
      */
     function balanceOf(address account)
         public
@@ -160,6 +119,14 @@ contract TRGY is Context, IERC20, ITRGY, Ownable, IERC20Metadata {
         return _balances[account];
     }
 
+    /**
+     * @dev See {IERC20-transfer}.
+     *
+     * Requirements:
+     *
+     * - `to` cannot be the zero address.
+     * - the caller must have a balance of at least `amount`.
+     */
     function transfer(address to, uint256 amount)
         public
         virtual
@@ -172,7 +139,7 @@ contract TRGY is Context, IERC20, ITRGY, Ownable, IERC20Metadata {
     }
 
     /**
-     * @dev See {IERC20Upgradeable-allowance}.
+     * @dev See {IERC20-allowance}.
      */
     function allowance(address owner, address spender)
         public
@@ -185,7 +152,7 @@ contract TRGY is Context, IERC20, ITRGY, Ownable, IERC20Metadata {
     }
 
     /**
-     * @dev See {IERC20Upgradeable-approve}.
+     * @dev See {IERC20-approve}.
      *
      * NOTE: If `amount` is the maximum `uint256`, the allowance is not updated on
      * `transferFrom`. This is semantically equivalent to an infinite approval.
@@ -206,7 +173,7 @@ contract TRGY is Context, IERC20, ITRGY, Ownable, IERC20Metadata {
     }
 
     /**
-     * @dev See {IERC20Upgradeable-transferFrom}.
+     * @dev See {IERC20-transferFrom}.
      *
      * Emits an {Approval} event indicating the updated allowance. This is not
      * required by the EIP. See the note at the beginning of {ERC20}.
@@ -236,7 +203,7 @@ contract TRGY is Context, IERC20, ITRGY, Ownable, IERC20Metadata {
      * @dev Atomically increases the allowance granted to `spender` by the caller.
      *
      * This is an alternative to {approve} that can be used as a mitigation for
-     * problems described in {IERC20Upgradeable-approve}.
+     * problems described in {IERC20-approve}.
      *
      * Emits an {Approval} event indicating the updated allowance.
      *
@@ -258,7 +225,7 @@ contract TRGY is Context, IERC20, ITRGY, Ownable, IERC20Metadata {
      * @dev Atomically decreases the allowance granted to `spender` by the caller.
      *
      * This is an alternative to {approve} that can be used as a mitigation for
-     * problems described in {IERC20Upgradeable-approve}.
+     * problems described in {IERC20-approve}.
      *
      * Emits an {Approval} event indicating the updated allowance.
      *
@@ -308,7 +275,7 @@ contract TRGY is Context, IERC20, ITRGY, Ownable, IERC20Metadata {
         require(from != address(0), "ERC20: transfer from the zero address");
         require(to != address(0), "ERC20: transfer to the zero address");
 
-        // _beforeTokenTransfer(from, to, amount);
+        _beforeTokenTransfer(from, to, amount);
 
         uint256 fromBalance = _balances[from];
         require(
@@ -322,7 +289,7 @@ contract TRGY is Context, IERC20, ITRGY, Ownable, IERC20Metadata {
 
         emit Transfer(from, to, amount);
 
-        // _afterTokenTransfer(from, to, amount);
+        _afterTokenTransfer(from, to, amount);
     }
 
     /** @dev Creates `amount` tokens and assigns them to `account`, increasing
@@ -337,13 +304,13 @@ contract TRGY is Context, IERC20, ITRGY, Ownable, IERC20Metadata {
     function _mint(address account, uint256 amount) internal virtual {
         require(account != address(0), "ERC20: mint to the zero address");
 
-        // _beforeTokenTransfer(address(0), account, amount);
+        _beforeTokenTransfer(address(0), account, amount);
 
         _totalSupply += amount;
         _balances[account] += amount;
         emit Transfer(address(0), account, amount);
 
-        // _afterTokenTransfer(address(0), account, amount);
+        _afterTokenTransfer(address(0), account, amount);
     }
 
     /**
@@ -360,7 +327,7 @@ contract TRGY is Context, IERC20, ITRGY, Ownable, IERC20Metadata {
     function _burn(address account, uint256 amount) internal virtual {
         require(account != address(0), "ERC20: burn from the zero address");
 
-        // _beforeTokenTransfer(account, address(0), amount);
+        _beforeTokenTransfer(account, address(0), amount);
 
         uint256 accountBalance = _balances[account];
         require(accountBalance >= amount, "ERC20: burn amount exceeds balance");
@@ -371,7 +338,7 @@ contract TRGY is Context, IERC20, ITRGY, Ownable, IERC20Metadata {
 
         emit Transfer(account, address(0), amount);
 
-        // _afterTokenTransfer(account, address(0), amount);
+        _afterTokenTransfer(account, address(0), amount);
     }
 
     /**
@@ -438,17 +405,17 @@ contract TRGY is Context, IERC20, ITRGY, Ownable, IERC20Metadata {
      *
      * To learn more about hooks, head to xref:ROOT:extending-contracts.adoc#using-hooks[Using Hooks].
      */
-    // function _beforeTokenTransfer(
-    //     address from,
-    //     address to,
-    //     uint256 amount
-    // ) internal virtual {}
+    function _beforeTokenTransfer(
+        address from,
+        address to,
+        uint256 amount
+    ) internal virtual {}
 
     /**
      * @dev Hook that is called after any transfer of tokens. This includes
      * minting and burning.
-     * Calling conditions:
      *
+     * Calling conditions:
      *
      * - when `from` and `to` are both non-zero, `amount` of ``from``'s tokens
      * has been transferred to `to`.
@@ -458,18 +425,9 @@ contract TRGY is Context, IERC20, ITRGY, Ownable, IERC20Metadata {
      *
      * To learn more about hooks, head to xref:ROOT:extending-contracts.adoc#using-hooks[Using Hooks].
      */
-    // function _afterTokenTransfer(
-    //     address from,
-    //     address to,
-    //     uint256 amount
-    // ) internal virtual {}
-
-    function transferOwnership(address newOwner) public virtual override  {
-        require(newOwner != address(0), "Ownable: new owner is the zero address");
-        _transferOwnership(newOwner);
-    }
-    // Utility functions
-    function _format(uint256 _value) internal view returns(uint256) {
-        return _value * 10 ** uint256(decimals());
-    }
+    function _afterTokenTransfer(
+        address from,
+        address to,
+        uint256 amount
+    ) internal virtual {}
 }

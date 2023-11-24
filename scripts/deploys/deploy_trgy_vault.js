@@ -51,7 +51,7 @@ async function main() {
   const treasury = await deployTreasury(FTM)
 
   // deploy tokens and oracle contracts
-  const TRGY = "0x1255b5f197b574Ba9783A08C4c0360DDC9bA4d0C";
+  const TRGY = "0x4df7Dc34b4aF0CD7D04D25a5f0C8ea4cb6B31816";
   tokens.TRGY = TRGY;
 
   const vault = await upgrades.deployProxy(
@@ -71,3 +71,6 @@ async function main() {
 }
 
 main();
+
+// Treasury 0xceCdAA416B6332446a7A3AF28dCb8D4A914E8E9c
+// TRGY vault 0x5097221069c453B84ba83E11Df99e9d0Bf315016

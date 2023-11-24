@@ -19,8 +19,8 @@ contract Energy_Vault is
     ReentrancyGuardUpgradeable,
     OwnableUpgradeable
 {
-    address WATT;
-    address DRR;
+    address public WATT;
+    address public DRR;
 
     address gasStation;
     bool public paused;
@@ -37,7 +37,7 @@ contract Energy_Vault is
     uint256 public wattTradingVolume;
     uint256 public drrTradingVolume;
 
-    address TRGY;
+    address public TRGY;
     address TRGYVault;
     mapping(address => uint256) public wattTradingPool;
     mapping(address => uint256) public trgyTradingPool;
@@ -149,14 +149,14 @@ contract Energy_Vault is
         wattUserBalance[_user] += _amount;
     }
 
-    function withdrawTRGY(address _user, uint256 _amount) external nonReentrant isPaused  {
+    function withdrawTRGY(address _user, address recipient, uint256 _amount) external nonReentrant isPaused  {
         // Approve the user to withdraw
         IERC20(TRGY).approve(address(this), _amount);
-
+        
         // Withdraw the TRGY
         bool withdawSuccess = IERC20(TRGY).transferFrom(
                 address(this),
-                _user,
+                recipient,
                 _amount
             );
         if (!withdawSuccess) revert();

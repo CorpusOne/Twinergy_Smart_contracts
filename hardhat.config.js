@@ -10,9 +10,10 @@ module.exports = {
   settings: {
     optimizer: {
       enabled: true,
-      runs: 200,
+      runs: 1000,
     },
   },
+  allowUnlimitedContractSize: true,
   networks: {
     ganache: {
       url: `http://127.0.0.1:8545`,

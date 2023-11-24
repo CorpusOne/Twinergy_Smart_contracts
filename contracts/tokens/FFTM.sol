@@ -26,12 +26,6 @@ contract FFTM is Context, FFTMInterface, IERC20, Ownable, IERC20Metadata {
         _mint(msg.sender, 1);
     }
 
-    //Global mint
-    mapping(address => uint256) private globalMint;
-
-    //User mint
-    mapping(address => mapping(address => uint256)) private userMint;
-
     /**
      * @dev these can only be called by the Vault contract
      */
@@ -41,12 +35,6 @@ contract FFTM is Context, FFTMInterface, IERC20, Ownable, IERC20Metadata {
         returns (bool)
     {
         _mint(_userAddress, _amount);
-
-        //increment global mint value
-        globalMint[address(this)] += _amount;
-
-        //increment user mint value
-        userMint[_userAddress][address(this)] += _amount;
 
         return true;
     }

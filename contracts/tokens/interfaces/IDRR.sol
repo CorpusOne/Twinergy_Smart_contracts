@@ -15,15 +15,5 @@ interface IDRR {
      */
     function burn(address _address, uint256 _amount) external returns (bool);
 
-   /**
-     * @dev Amount of a particular Tokens minted by Vault contract for a user
-     */
-    function getUserMintValue(address _address) external returns (uint256);
-
-    /**
-     * @dev Global amount of a particular Tokens minted by Vault contract for all users
-     */
-    function getGlobalMint() external returns (uint256);
-
  
 }
