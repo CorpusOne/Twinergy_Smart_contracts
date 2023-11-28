@@ -140,26 +140,26 @@ contract OrderBook is
         sellOrderCount = sellOrders.length;
     }
 
-    // function cancelSellOrder(uint256 index) external nonReentrant isPaused {
-    //     require(index < sellOrders.length, "Invalid index");
-    //     require(index >= 0, "Invalid index");
-    //     // Shift elements to the left starting from the index to be removed
-    //     for (uint256 i = index; i < sellOrders.length - 1; i++) {
-    //         sellOrders[i] = sellOrders[i + 1];
-    //     }
-    //     IEnergyVault(energyVault).addWATTUserBalance(
-    //         msg.sender,
-    //         sellOrders[sellOrders.length - 1].energyAmount
-    //     );
-    //     IEnergyVault(energyVault).deductWATTPool(
-    //         sellOrders[sellOrders.length - 1].energyAmount,
-    //         msg.sender
-    //     );
+    function cancelSellOrder(uint256 index) external nonReentrant isPaused {
+        require(index < sellOrders.length, "Invalid index");
+        require(index >= 0, "Invalid index");
+        // Shift elements to the left starting from the index to be removed
+        for (uint256 i = index; i < sellOrders.length - 1; i++) {
+            sellOrders[i] = sellOrders[i + 1];
+        }
+        IEnergyVault(energyVault).addWATTUserBalance(
+            msg.sender,
+            sellOrders[sellOrders.length - 1].energyAmount
+        );
+        IEnergyVault(energyVault).deductWATTPool(
+            sellOrders[sellOrders.length - 1].energyAmount,
+            msg.sender
+        );
 
-    //     // Remove the last element
-    //     sellOrders.pop();
-    //     sellOrderCount -= 1;
-    // }
+        // Remove the last element
+        sellOrders.pop();
+        sellOrderCount -= 1;
+    }
 
     function createBuyOrder(
         uint256 _energyAmount,
@@ -225,33 +225,56 @@ contract OrderBook is
         );
     }
 
-    // function cancelBuyOrder(uint256 index) external nonReentrant isPaused {
-    //     require(index < buyOrders.length, "Invalid index");
-    //     require(index >= 0, "Invalid index");
-    //     // Shift elements to the left starting from the index to be removed
-    //     for (uint256 i = index; i < buyOrders.length - 1; i++) {
-    //         buyOrders[i] = buyOrders[i + 1];
-    //     }
+    function cancelBuyOrder(
+        uint256 index,
+        bool partFill
+    ) external nonReentrant isPaused {
+        require(index < buyOrders.length, "Invalid index");
+        require(index >= 0, "Invalid index");
+        // Shift elements to the left starting from the index to be removed
+        if (partFill == true) {
+            for (uint256 i = index; i < partfillBuyOrders.length - 1; i++) {
+                partfillBuyOrders[i] = partfillBuyOrders[i + 1];
+            }
+             // Withdraw from Vault
+            IEnergyVault(energyVault).withdrawTRGY(
+                msg.sender,
+                msg.sender,
+                partfillBuyOrders[partfillBuyOrders.length - 1].price
+            );
+            // Deduct from the pool
+            IEnergyVault(energyVault).deductTRGYPool(
+                partfillBuyOrders[partfillBuyOrders.length - 1].price,
+                msg.sender
+            );
 
-    //     // Withdraw from Vault
-    //     IEnergyVault(energyVault).withdrawTRGY(
-    //         msg.sender,
-    //         msg.sender,
-    //         buyOrders[buyOrders.length - 1].price
-    //     );
-    //     // Deduct from the pool
-    //     IEnergyVault(energyVault).deductTRGYPool(
-    //         buyOrders[buyOrders.length - 1].price,
-    //         msg.sender
-    //     );
+            // Remove the last element
+            partfillBuyOrders.pop();
+            partFillBuyOrderCount -= 1;
+        } else {
+            for (uint256 i = index; i < buyOrders.length - 1; i++) {
+                buyOrders[i] = buyOrders[i + 1];
+            }
+            // Withdraw from Vault
+            IEnergyVault(energyVault).withdrawTRGY(
+                msg.sender,
+                msg.sender,
+                buyOrders[buyOrders.length - 1].price
+            );
+            // Deduct from the pool
+            IEnergyVault(energyVault).deductTRGYPool(
+                buyOrders[buyOrders.length - 1].price,
+                msg.sender
+            );
 
-    //     // Remove the last element
-    //     buyOrders.pop();
-    //     buyOrderCount -= 1;
-    // }
+            // Remove the last element
+            buyOrders.pop();
+            buyOrderCount -= 1;
+        }
+    }
 
     // Match orders
-    function matchOrder(string memory maker) public nonReentrant isPaused {
+    function matchOrder(string calldata maker) public nonReentrant isPaused {
         uint256 actualPrice;
         uint priceDiff;
         for (uint256 i = 0; i < buyOrders.length; i++) {

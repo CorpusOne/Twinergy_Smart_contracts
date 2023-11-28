@@ -6,14 +6,15 @@ require("@openzeppelin/hardhat-upgrades");
 
 /** @type import('hardhat/config').HardhatUserConfig */
 module.exports = {
-  solidity: "0.8.9",
-  settings: {
-    optimizer: {
-      enabled: true,
-      runs: 1000,
+  solidity: {
+    version: "0.8.9",
+    settings: {
+      optimizer: {
+        enabled: true,
+        runs: 1000,
+      },
     },
   },
-  allowUnlimitedContractSize: true,
   networks: {
     ganache: {
       url: `http://127.0.0.1:8545`,
@@ -34,10 +35,10 @@ module.exports = {
       ],
     },
   },
-  etherscan:{
-    apiKey:{
+  etherscan: {
+    apiKey: {
       ftmTestnet: "CJPNN73BIDCYK3XS5IER5F1AZVC9SCK8C6",
-      opera:"CJPNN73BIDCYK3XS5IER5F1AZVC9SCK8C6"
-    }
-  }
+      opera: "CJPNN73BIDCYK3XS5IER5F1AZVC9SCK8C6",
+    },
+  },
 };
