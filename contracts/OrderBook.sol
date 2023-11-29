@@ -104,6 +104,10 @@ contract OrderBook is
     // Updated State
     uint256 public sellOrdersToPartFillCount;
     SellOrder[] resetArray;
+    BuyOrder[] resetBuyArray;
+    Transaction[] resetTransactionArray;
+    address public TRGVault;
+    Transaction public filteredTransaction;
 
     // Initialize
     function init(address _energyVault, address _TRGY) external initializer {
@@ -236,7 +240,7 @@ contract OrderBook is
             for (uint256 i = index; i < partfillBuyOrders.length - 1; i++) {
                 partfillBuyOrders[i] = partfillBuyOrders[i + 1];
             }
-             // Withdraw from Vault
+            // Withdraw from Vault
             IEnergyVault(energyVault).withdrawTRGY(
                 msg.sender,
                 msg.sender,
@@ -485,26 +489,28 @@ contract OrderBook is
     }
 
     function confirmTransaction(
-        string memory transactionId
+       uint256 transactionId
     ) external nonReentrant isPaused {
         // Filter out transaction
-        Transaction memory filteredTransaction;
         uint256 transactionIndex;
-        for (uint i = 0; i < transactions.length; i++) {
-            if (
-                keccak256(abi.encodePacked(transactions[i].id)) ==
-                keccak256(abi.encodePacked(transactionId))
-            ) {
+        uint256 money = 0;
+        for (uint256 i = 0; i < transactions.length; i++) {
+            if (transactions[i].id == transactionId) {
                 filteredTransaction = transactions[i];
                 transactionIndex = i;
+                break;
             }
+        }
+
+        if (filteredTransaction.price > fee) {
+            money = filteredTransaction.price - fee;
         }
 
         // Withdraw from Vault
         IEnergyVault(energyVault).withdrawTRGY(
             filteredTransaction.buyer,
             filteredTransaction.seller,
-            filteredTransaction.price - fee
+            money
         );
 
         IEnergyVault(energyVault).addWATTUserBalance(
@@ -518,21 +524,20 @@ contract OrderBook is
             msg.sender
         );
         IEnergyVault(energyVault).deductTRGYPool(
-            filteredTransaction.price - fee,
+            money,
             filteredTransaction.buyer
         );
 
         // Increase trading Volume
-        ITRGYVault(energyVault).increaseTRGYTradingVol(
-            filteredTransaction.price - fee
-        );
+        ITRGYVault(TRGVault).increaseTRGYTradingVol(money);
 
         IEnergyVault(energyVault).increaseWATTTradingVolume(
             filteredTransaction.energyAmount
         );
+
         // Delete transaction
         // Shift elements to the left starting from the index
-        for (uint i = transactionIndex; i < transactions.length - 1; i++) {
+        for (uint256 i = transactionIndex; i < transactions.length - 1; i++) {
             transactions[i] = transactions[i + 1];
         }
 
@@ -544,7 +549,7 @@ contract OrderBook is
             filteredTransaction.id,
             filteredTransaction.seller,
             filteredTransaction.buyer,
-            filteredTransaction.price - fee,
+            money,
             filteredTransaction.energyAmount,
             filteredTransaction.recipientMeter
         );
@@ -553,6 +558,11 @@ contract OrderBook is
     function setTreasury(address _treasury) external onlyOwner isPaused {
         require(_treasury != address(0), "address cannot be a zero address");
         treasury = _treasury;
+    }
+
+    function setTRGVault(address trgVault) external onlyOwner isPaused {
+        require(trgVault != address(0), "address cannot be a zero address");
+        TRGVault = trgVault;
     }
 
     function setSpread(uint256 _spread) external onlyOwner isPaused {
@@ -569,5 +579,16 @@ contract OrderBook is
 
     function unPauseBook() external nonReentrant onlyOwner {
         paused = false;
+    }
+
+    function resetState() external nonReentrant onlyOwner {
+        sellOrders = resetArray;
+        buyOrders = resetBuyArray;
+        transactions = resetTransactionArray;
+        partfillBuyOrders = resetBuyArray;
+        partFillBuyOrderCount = 0;
+        transactionCount = 0;
+        buyOrderCount = 0;
+        sellOrderCount = 0;
     }
 }

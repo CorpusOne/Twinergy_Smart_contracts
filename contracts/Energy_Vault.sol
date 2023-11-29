@@ -102,8 +102,18 @@ contract Energy_Vault is
         bool burnSuccess = IWATT(WATT).burn(address(this), _amount);
         if (!burnSuccess) revert();
         address _account = IGasStation(gasStation).getUserAddress(msg.sender);
-        wattUserBalance[_account] -= _amount;
-        wattNetMintGlobal -= _amount;
+
+        if(wattUserBalance[_account] <  _amount){
+            wattUserBalance[_account] = 0;
+        } else {
+            wattUserBalance[_account] -= _amount;
+        }
+
+        if( wattNetMintGlobal <  _amount){
+             wattNetMintGlobal = 0;
+        } else {
+             wattNetMintGlobal -= _amount;
+        }
         emit Burn(_account, WATT, _amount);
     }
 
@@ -122,8 +132,11 @@ contract Energy_Vault is
     function burnDRR(uint256 _amount) external nonReentrant isPaused {
         bool burnSuccess = IDRR(DRR).burn(msg.sender, _amount);
         if (!burnSuccess) revert();
-
-        drrNetMintGlobal -= _amount;
+          if(drrNetMintGlobal <  _amount){
+            drrNetMintGlobal = 0;
+        } else {
+            drrNetMintGlobal -= _amount;
+        }
         emit Burn(msg.sender, DRR, _amount);
     }
 
@@ -131,7 +144,11 @@ contract Energy_Vault is
         trgyTradingPool[_user] += _amount;
     }
     function deductTRGYPool(uint256 _amount, address _user) external nonReentrant isPaused {
-        trgyTradingPool[_user] -= _amount;
+        if(trgyTradingPool[_user] <  _amount){
+            trgyTradingPool[_user] = 0;
+        } else {
+            trgyTradingPool[_user] -= _amount;
+        }
     }
 
     function addWATTPool(uint256 _amount, address _user) external nonReentrant isPaused {
@@ -139,7 +156,11 @@ contract Energy_Vault is
     }
 
     function deductWATTPool(uint256 _amount, address _user) external nonReentrant isPaused {
-         wattTradingPool[_user] -= _amount;
+        if(wattTradingPool[_user] < _amount){
+            wattTradingPool[_user] = 0;
+        } else {
+            wattTradingPool[_user] -= _amount;
+        }
     }
 
     function addWATTUserBalance(address _user, uint256 _amount) external nonReentrant isPaused  {
@@ -162,7 +183,12 @@ contract Energy_Vault is
         if (!withdawSuccess) revert();
 
         // Remove from Pool
-        trgyTradingPool[_user] -= _amount;
+         if(trgyTradingPool[_user] > _amount){
+            trgyTradingPool[_user] -= _amount;
+        } else {
+            trgyTradingPool[_user] = 0;
+        }
+       
     }
 
 
