@@ -38,6 +38,7 @@ contract OrderBook is
         address buyer;
         string timestamp;
         bool partFill;
+        uint256 pricePerKW;
     }
     BuyOrder[] public buyOrders;
     BuyOrder[] public partfillBuyOrders;
@@ -48,6 +49,7 @@ contract OrderBook is
         address seller;
         string timestamp;
         bool available;
+        uint256 pricePerKW;
     }
     SellOrder[] public sellOrders;
     SellOrder[] public sellOrdersToPartFill;
@@ -103,7 +105,7 @@ contract OrderBook is
 
     // Updated State
     uint256 public sellOrdersToPartFillCount;
-    SellOrder[] resetArray;
+    SellOrder[] resetSellArray;
     BuyOrder[] resetBuyArray;
     Transaction[] resetTransactionArray;
     address public TRGVault;
@@ -130,10 +132,18 @@ contract OrderBook is
     function createSellOrder(
         uint256 _energyAmount,
         uint256 _price,
-        string memory _timestamp
+        string memory _timestamp,
+        uint256 _pricePerKW
     ) external nonReentrant checkFee(_price) isPaused {
         sellOrders.push(
-            SellOrder(_energyAmount, _price, msg.sender, _timestamp, true)
+            SellOrder(
+                _energyAmount,
+                _price,
+                msg.sender,
+                _timestamp,
+                true,
+                _pricePerKW
+            )
         );
         IEnergyVault(energyVault).addWATTPool(_energyAmount, msg.sender);
         IEnergyVault(energyVault).deductWATTUserBalance(
@@ -170,7 +180,8 @@ contract OrderBook is
         uint256 _price,
         string memory _timestamp,
         address _recipientMeter,
-        bool _partfill
+        bool _partfill,
+        uint256 _pricePerKW
     ) external nonReentrant checkFee(_price) isPaused {
         uint256 _fee = fee;
         uint256 price;
@@ -202,7 +213,8 @@ contract OrderBook is
                     price,
                     msg.sender,
                     _timestamp,
-                    _partfill
+                    _partfill,
+                    _pricePerKW
                 )
             );
             partFillBuyOrderCount = partfillBuyOrders.length;
@@ -214,7 +226,8 @@ contract OrderBook is
                     price,
                     msg.sender,
                     _timestamp,
-                    _partfill
+                    _partfill,
+                    _pricePerKW
                 )
             );
             buyOrderCount = buyOrders.length;
@@ -279,33 +292,20 @@ contract OrderBook is
 
     // Match orders
     function matchOrder(string calldata maker) public nonReentrant isPaused {
-        uint256 actualPrice;
         uint priceDiff;
         for (uint256 i = 0; i < buyOrders.length; i++) {
             for (uint256 j = 0; j < sellOrders.length; j++) {
                 if (sellOrders[j].available == true) {
-                    if (sellOrders[j].price >= buyOrders[i].price) {
-
-                        actualPrice = sellOrders[j].price - fee;
-
-                        if (actualPrice >= buyOrders[i].price) {
-                            priceDiff = actualPrice - buyOrders[i].price;
-                        } else {
-                            priceDiff = buyOrders[i].price - actualPrice;
-                        }
-
+                    if (sellOrders[j].pricePerKW >= buyOrders[i].pricePerKW) {
+                        priceDiff =
+                            sellOrders[j].pricePerKW -
+                            buyOrders[i].pricePerKW;
                     } else {
-
-                        actualPrice = sellOrders[j].price - fee;
-
-                        if (actualPrice >= buyOrders[i].price) {
-                            priceDiff = actualPrice - buyOrders[i].price;
-                        } else {
-                            priceDiff = buyOrders[i].price - actualPrice;
-                        }
-
+                        priceDiff =
+                            buyOrders[i].pricePerKW -
+                            sellOrders[j].pricePerKW;
                     }
-                    
+
                     if (
                         sellOrders[j].energyAmount ==
                         buyOrders[i].energyAmount &&
@@ -479,7 +479,7 @@ contract OrderBook is
                 deleteSellOrder(i);
             }
         }
-        sellOrdersToPartFill = resetArray;
+        sellOrdersToPartFill = resetSellArray;
         sellOrdersToPartFillCount = sellOrdersToPartFill.length;
     }
 
@@ -496,7 +496,7 @@ contract OrderBook is
     }
 
     function confirmTransaction(
-       uint256 transactionId
+        uint256 transactionId
     ) external nonReentrant isPaused {
         // Filter out transaction
         uint256 transactionIndex;
@@ -589,7 +589,7 @@ contract OrderBook is
     }
 
     function resetState() external nonReentrant onlyOwner {
-        sellOrders = resetArray;
+        sellOrders = resetSellArray;
         buyOrders = resetBuyArray;
         transactions = resetTransactionArray;
         partfillBuyOrders = resetBuyArray;

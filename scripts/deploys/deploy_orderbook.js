@@ -17,8 +17,10 @@ async function main() {
   console.log("Order book deployed to:", orderBook.address);
   // Set treasury
   await orderBook.setTreasury("0x672432e4E2Fc668721CE1fDFA2245fD235724977");
+  // Set TRGVault
+  await orderBook.setTRGVault("0x5097221069c453B84ba83E11Df99e9d0Bf315016");
   // Set spread
-  await orderBook.setSpread(ethers.utils.parseUnits(String(0.1), 18));
+  await orderBook.setSpread(ethers.utils.parseUnits(String(0.01), 18));
   // Set spread
   await orderBook.setFee(ethers.utils.parseUnits(String(0.3), 18));
   console.log("completed");
@@ -27,4 +29,4 @@ async function main() {
 main();
 
 
-// 0xb835495791Df9b4d65e0Ac129df905Fa82F37abc
+// 0x1a196570B2567e1A7d7adE9C34EB4607cEef7FfD
