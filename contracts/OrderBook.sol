@@ -285,20 +285,27 @@ contract OrderBook is
             for (uint256 j = 0; j < sellOrders.length; j++) {
                 if (sellOrders[j].available == true) {
                     if (sellOrders[j].price >= buyOrders[i].price) {
+
                         actualPrice = sellOrders[j].price - fee;
+
                         if (actualPrice >= buyOrders[i].price) {
                             priceDiff = actualPrice - buyOrders[i].price;
                         } else {
                             priceDiff = buyOrders[i].price - actualPrice;
                         }
+
                     } else {
+
                         actualPrice = sellOrders[j].price - fee;
+
                         if (actualPrice >= buyOrders[i].price) {
                             priceDiff = actualPrice - buyOrders[i].price;
                         } else {
                             priceDiff = buyOrders[i].price - actualPrice;
                         }
+
                     }
+                    
                     if (
                         sellOrders[j].energyAmount ==
                         buyOrders[i].energyAmount &&
