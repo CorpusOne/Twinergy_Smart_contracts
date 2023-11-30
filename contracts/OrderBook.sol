@@ -185,7 +185,7 @@ contract OrderBook is
     ) external nonReentrant checkFee(_price) isPaused {
         uint256 _fee = fee;
         uint256 price;
-        if (_partfill) {
+        if (_partfill == true) {
             _fee = fee * 5;
             price = _price - _fee;
         } else {
