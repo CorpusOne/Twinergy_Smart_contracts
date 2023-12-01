@@ -110,6 +110,8 @@ contract OrderBook is
     Transaction[] resetTransactionArray;
     address public TRGVault;
     Transaction public filteredTransaction;
+    Transaction[] public transactionLogs;
+    uint256 public transactionLogsCount;
 
     // Initialize
     function init(address _energyVault, address _TRGY) external initializer {
@@ -325,6 +327,22 @@ contract OrderBook is
                                 "pending"
                             )
                         );
+
+                        transactionLogs.push(
+                             Transaction(
+                                lastID,
+                                sellOrders[j].energyAmount,
+                                buyOrders[i].price - fee,
+                                sellOrders[j].seller,
+                                buyOrders[i].buyer,
+                                buyOrders[i].recipientMeter,
+                                maker,
+                                block.timestamp,
+                                "pending"
+                            )
+                        );
+                        
+                        transactionLogsCount = transactionLogs.length;
 
                         // Deduct fee
                         IEnergyVault(energyVault).withdrawTRGY(
