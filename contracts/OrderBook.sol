@@ -112,6 +112,7 @@ contract OrderBook is
     Transaction public filteredTransaction;
     Transaction[] public transactionLogs;
     uint256 public transactionLogsCount;
+    Transaction[] resetTransactionLogsArray;
 
     // Initialize
     function init(address _energyVault, address _TRGY) external initializer {
@@ -611,8 +612,10 @@ contract OrderBook is
         buyOrders = resetBuyArray;
         transactions = resetTransactionArray;
         partfillBuyOrders = resetBuyArray;
+        transactionLogs = resetTransactionLogsArray;
         partFillBuyOrderCount = 0;
         transactionCount = 0;
+        transactionLogsCount = 0;
         buyOrderCount = 0;
         sellOrderCount = 0;
     }
